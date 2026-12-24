@@ -214,7 +214,7 @@ class Page(QWidget):
         QGuiApplication.setOverrideCursor(Qt.WaitCursor)
         try:
             _, message = (leger.activer if activer else leger.desactiver)()
-            # Le flou vient de s'arrêter ou de reprendre : les fenêtres (Kvantum) passent à l'opaque ou au verre fumé
+            # Le flou vient de s'arrêter ou de reprendre : les menus (Kvantum) deviennent pleins ou en verre
             ambiances.synchroniser_kvantum()
         finally:
             QGuiApplication.restoreOverrideCursor()

@@ -19,7 +19,7 @@ Les variantes s'appuient sur ce choix :
     La barre des tâches (une pilule), les menus et fenêtres de Plasma et les bulles d'aide y ont le « verre fumé » de BinixX OS
     (build_files/verre_plasma.py) : fumé dans « translucent/ », le même dessin opaque dans « dialogs/ » et « widgets/ ».
   - BinixX-Win11-light et BinixX-Win11-dark (thème Kvantum, fenêtres des applications) : **opaques**. Kvantum ne sait pas si le flou est
-    là : ses réglages de transparence et de flou sont coupés, le dessin (fichier .svg) est le même. Comme le « Mica » de Windows 11, les
+    là : ses réglages de transparence et de flou sont coupés, menus compris. Le dessin est allégé (build_files/fenetres_legeres.py). Comme le « Mica » de Windows 11, les
     fenêtres des applications restent pleines ; le verre est pour la barre des tâches, le menu et les bulles.
   - BinixX-contraste (thème Plasma du contraste élevé), à partir de Breeze (« default ») : **opaque dans tous les cas**, flou ou pas. Le
     contraste élevé sert à lire : rien ne doit transparaître derrière le texte.
@@ -37,7 +37,7 @@ import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import verre_fenetres  # (barre de titre « verre fumé », à côté de ce fichier)
+import fenetres_legeres  # (dessin des fenêtres de BinixX OS, à côté de ce fichier)
 import verre_plasma  # (fonds « verre fumé » de BinixX OS, à côté de ce fichier)
 
 VARIANTES = ("light", "dark")
@@ -45,9 +45,9 @@ CONTRASTE = ("default", "BinixX-contraste")
 # Fonds que « solid » doit fournir : le menu de démarrage et les bulles (dialogs/background), les fenêtres de Plasma et la barre des tâches
 FONDS_OPAQUES = {"dialogs": ("background",), "widgets": ("background", "panel-background")}
 # Réglages Kvantum qui rendent quelque chose translucide ou flou : tous passent à « false »
-# Variante « verre » (posée seulement quand le flou de KWin est actif, voir binixx_centre/ambiances.py) : fenêtres translucides et floutées
-# (barre d'outils, panneaux latéraux), mais le contenu (liste des fichiers de Dolphin, de PCManFM) reste opaque
-KVANTUM_VERRE_REGLAGES = {"translucent_windows": "true", "blurring": "true", "popup_blurring": "true",
+# Variante « verre » (posée seulement quand le flou de KWin est actif, voir binixx_centre/ambiances.py) : menus et bulles en verre dépoli ;
+# les fenêtres restent pleines, d'une seule surface avec leur barre de titre
+KVANTUM_VERRE_REGLAGES = {"translucent_windows": "false", "blurring": "false", "popup_blurring": "true",
                           "transparent_dolphin_view": "false", "transparent_pcmanfm_view": "false"}
 KVANTUM_COUPES = ("translucent_windows", "blurring", "popup_blurring", "transparent_dolphin_view", "transparent_pcmanfm_sidepane",
                   "transparent_pcmanfm_view", "transparent_menutitle", "blur_translucent")
@@ -94,12 +94,12 @@ def kvantum_bleu_dessin(texte, amont, variante):
 
 
 def kvantum_verre(texte, amont):
-    """Le .kvconfig d'origine en verre : fenêtres floutées, contenu opaque ; SystemExit si un réglage attendu manque."""
+    """Le .kvconfig d'origine en verre : menus et bulles floutés, fenêtres pleines ; SystemExit si un réglage attendu manque."""
     for cle, valeur in KVANTUM_VERRE_REGLAGES.items():
         texte, n = re.subn(rf"^{cle}=.*$", f"{cle}={valeur}", texte, flags=re.M)
         if n != 1:
             raise SystemExit(f"{amont}.kvconfig : « {cle} » trouvé {n} fois (une seule attendue) : le thème d'origine a changé, à revoir")
-    texte, n = re.subn(r"^comment=(.*)$", r"comment=\1 (variante verre de BinixX OS : fenêtres floutées, contenu opaque)", texte,
+    texte, n = re.subn(r"^comment=(.*)$", r"comment=\1 (variante verre de BinixX OS : menus floutés, fenêtres pleines)", texte,
                        count=1, flags=re.M)
     if n != 1:
         raise SystemExit(f"{amont}.kvconfig : ligne « comment= » introuvable")
@@ -107,27 +107,25 @@ def kvantum_verre(texte, amont):
 
 
 def aurorae_verre(racine, variante):
-    """Décoration des fenêtres BinixX-Verre-<variante> : la barre de titre de Win11OS KDE en verre fumé, flouté par KWin
-    (build_files/verre_fenetres.py). Les boutons sont des liens vers ceux d'origine."""
+    """Décoration des fenêtres BinixX-Verre-<variante>, dessinée par build_files/fenetres_legeres.py : quatre coins arrondis, barre de titre
+    de la couleur de la fenêtre. Les boutons rares (toujours devant, tous les bureaux) sont ceux de Win11OS KDE."""
     amont, aval = f"Win11OS-{variante}", f"BinixX-Verre-{variante}"
     source, cible = os.path.join(racine, "aurorae", "themes", amont), os.path.join(racine, "aurorae", "themes", aval)
     shutil.rmtree(cible, ignore_errors=True)
     os.makedirs(cible)
-    for nom in sorted(os.listdir(source)):
-        chemin = os.path.join(source, nom)
-        with open(chemin, encoding="utf-8") as fichier:
-            texte = fichier.read() if nom in ("decoration.svg", f"{amont}rc", "metadata.desktop") else None
-        if nom == "decoration.svg":
-            ecrire(os.path.join(cible, nom), verre_fenetres.decoration_verre(texte, variante))
-        elif nom == f"{amont}rc":
-            ecrire(os.path.join(cible, f"{aval}rc"), verre_fenetres.rc_verre(texte, variante))
-        elif nom == "metadata.desktop":
-            texte = texte.replace(amont, aval)
-            if f"X-KDE-PluginInfo-Name={aval}" not in texte:
-                raise SystemExit(f"aurorae/{amont}/metadata.desktop : nom mal remplacé")
-            ecrire(os.path.join(cible, nom), texte)
-        else:
-            os.symlink(os.path.join("..", amont, nom), os.path.join(cible, nom))
+    dessins = {f"{nom}.svg": fenetres_legeres.bouton(nom, variante) for nom in fenetres_legeres.GLYPHES}
+    dessins["decoration.svg"] = fenetres_legeres.decoration(variante)
+    dessins[f"{aval}rc"] = fenetres_legeres.decoration_reglages(variante)
+    with open(os.path.join(source, "metadata.desktop"), encoding="utf-8") as fichier:
+        dessins["metadata.desktop"] = fichier.read().replace(amont, aval)
+    if f"X-KDE-PluginInfo-Name={aval}" not in dessins["metadata.desktop"]:
+        raise SystemExit(f"aurorae/{amont}/metadata.desktop : nom mal remplacé")
+    for nom, texte in dessins.items():
+        ecrire(os.path.join(cible, nom), texte)
+    for nom in ("alldesktops.svg", "keepabove.svg", "keepbelow.svg"):
+        if not os.path.isfile(os.path.join(source, nom)):
+            raise SystemExit(f"aurorae/{amont}/{nom} introuvable, le thème d'origine a changé, à revoir")
+        os.symlink(os.path.join("..", amont, nom), os.path.join(cible, nom))
 
 
 def sans_section_wallpaper(texte, fichier):
@@ -249,24 +247,26 @@ def fabriquer(racine="/usr/share"):
         os.makedirs(cible)
         with open(os.path.join(source, f"{amont}.kvconfig"), encoding="utf-8") as fichier:
             texte = kvantum_bleu_reglages(kvantum_opaque(fichier.read(), amont, aval), amont, variante)
+        texte = fenetres_legeres.interieur_reglages(texte, variante)
         with open(os.path.join(cible, f"{aval}.kvconfig"), "w", encoding="utf-8") as fichier:
             fichier.write(texte)
         with open(os.path.join(source, f"{amont}.svg"), encoding="utf-8") as fichier:
-            dessin = kvantum_bleu_dessin(fichier.read(), amont, variante)
+            origine = kvantum_bleu_dessin(fichier.read(), amont, variante)
         with open(os.path.join(cible, f"{aval}.svg"), "w", encoding="utf-8") as fichier:
-            fichier.write(dessin)
-        # Kvantum : verre (fenêtres floutées, contenu opaque), pour les PC où le flou de KWin est actif
+            fichier.write(fenetres_legeres.interieur_dessin(origine, variante))
+        # Kvantum : verre (menus et bulles floutés, fenêtres pleines), pour les PC où le flou de KWin est actif
         verre = f"{aval}-verre"
         cible = os.path.join(racine, "Kvantum", verre)
         shutil.rmtree(cible, ignore_errors=True)
         os.makedirs(cible)
         with open(os.path.join(source, f"{amont}.kvconfig"), encoding="utf-8") as fichier:
             texte = kvantum_bleu_reglages(kvantum_verre(fichier.read(), amont), amont, variante)
+        texte = fenetres_legeres.interieur_reglages(texte, variante)
         with open(os.path.join(cible, f"{verre}.kvconfig"), "w", encoding="utf-8") as fichier:
             fichier.write(texte)
         with open(os.path.join(cible, f"{verre}.svg"), "w", encoding="utf-8") as fichier:
-            fichier.write(dessin)
-        # Fenêtres : barre de titre en verre fumé
+            fichier.write(fenetres_legeres.interieur_dessin(origine, variante, verre=True))
+        # Fenêtres : cadre et barre de titre
         aurorae_verre(racine, variante)
 
         # Plasma : verre adaptatif

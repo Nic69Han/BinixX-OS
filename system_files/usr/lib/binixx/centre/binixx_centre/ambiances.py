@@ -38,7 +38,7 @@ THEME_CURSEUR = "binixx-curseurs"   # le pointeur BinixX : blanc, fin, contour b
 # BinixX-Win11-* : les thèmes Kvantum de Win11OS KDE rendus opaques à la construction (build_files/variantes-themes.py), posés par défaut.
 # Win11OS-* : les thèmes d'origine, translucides, qu'on peut choisir à la main dans Kvantum Manager sur un PC qui sait flouter : on les suit
 # aussi (un thème clair sous des couleurs sombres serait illisible), sans jamais les remplacer par les opaques.
-# BinixX-Win11-*-verre : le « verre fumé » des fenêtres (barre d'outils et panneaux latéraux floutés, contenu opaque), posé à la place des
+# BinixX-Win11-*-verre : les mêmes fenêtres pleines, avec les menus et les bulles en verre dépoli, posé à la place des
 # opaques quand le flou de KWin est actif, et inversement (machine virtuelle, vieux PC, profil léger) : voir synchroniser_kvantum.
 KVANTUM_PAR_COULEURS = {"BinixXClair": "BinixX-Win11-light", "BinixXSombre": "BinixX-Win11-dark"}
 KVANTUM_VERRE_PAR_COULEURS = {"BinixXClair": "BinixX-Win11-light-verre", "BinixXSombre": "BinixX-Win11-dark-verre"}

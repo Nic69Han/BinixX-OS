@@ -260,9 +260,8 @@ Toutes les pages partagent le même style moderne (retour du propriétaire : « 
   fumé** détaché du bord de la fenêtre (coins de 22 px, liseré d'un pixel), comme la barre des tâches : verre fumé en Nuit, verre
   dépoli en Aube ; la page ouverte est une pilule bleu BinixX. Les cartes et les tuiles ont le même verre.
 - **Clair ou sombre tout seul** : `theme.feuille(sombre)` donne la feuille de style d'Aube ou de Nuit, choisie d'après les couleurs
-  du bureau, et le Centre la change s'il est ouvert quand on passe d'Aube à Nuit. Les fonds sont translucides : sur un PC qui sait
-  flouter, le thème Kvantum « verre » (docs/theme-windows-11.md) rend la fenêtre floutée et le Centre devient du vrai verre ; sinon ce
-  sont des nuances d'une fenêtre opaque, toujours lisibles. Les libellés restent écrits en toutes lettres à côté des pictogrammes (la
+  du bureau, et le Centre la change s'il est ouvert quand on passe d'Aube à Nuit. Les fonds sont translucides sur une
+  fenêtre pleine ([fenetres-legeres.md](fenetres-legeres.md)) : ce sont des nuances de sa couleur, toujours lisibles. Les libellés restent écrits en toutes lettres à côté des pictogrammes (la
   maquette n'avait que des pictogrammes) : qui arrive de Windows lit « Installer des applications » plus vite qu'il ne devine une icône.
 - **Des cartes** arrondies avec une pastille d'icône, un titre, un texte et un bouton en pilule ; sur l'accueil, des cartes
   « hautes » rangées sur trois, deux ou une colonne selon la largeur de la fenêtre (rien ne déborde).
