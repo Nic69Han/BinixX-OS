@@ -18,6 +18,8 @@ check "le thème BinixX OS utilise le module two-step" grep -qx 'ModuleName=two-
 check "module two-step présent dans l'initramfs (sinon pas d'animation)" \
     bash -c 'lsinitrd /usr/lib/modules/*/initramfs.img | grep -q "plymouth/two-step.so"'
 check "Plymouth n'est pas masqué" bash -c '! systemctl is-enabled plymouth-start.service 2>&1 | grep -q masked'
+check "la racine en lecture seule n'est pas remontée : pas de faux échec, qui ferait écrire systemd à l'écran" bash -c \
+    'systemctl cat systemd-remount-fs.service | grep -qx "ConditionPathExists=!/run/ostree-booted"'
 
 section "Menu de démarrage discret (GRUB)"
 check "script du menu GRUB discret exécutable" test -x /usr/libexec/binixx/binixx-menu-grub
