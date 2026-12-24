@@ -51,6 +51,9 @@ verifier_demarrage() {
         fi
     done
     # (pas de « journalctl | grep -q » : grep -q ferme le tube avant la fin et pipefail y voit un échec)
+    # un seul service en échec suffit pour que systemd écrive à l'écran (show_status=auto)
+    check "systemd-remount-fs n'échoue pas (racine en lecture seule, rien à remonter)" \
+        bash -c '! systemctl is-failed --quiet systemd-remount-fs.service'
     check "Plymouth s'est lancé pendant ce démarrage (plymouth-start.service)" systemctl is-active plymouth-start.service
     check "Plymouth a rendu la main à la connexion (plymouth-quit.service)" systemctl is-active plymouth-quit.service
     # shellcheck disable=SC2016  # le $(…) s'évalue dans le bash -c

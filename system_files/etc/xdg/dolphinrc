@@ -15,3 +15,7 @@ IconSize=16
 # lignes restent hautes (icônes de 48 px)
 PreviewSize=16
 ExpandableFolders=false
+
+[PlacesPanel]
+# Volet de gauche : icônes de 22 px au lieu de 16, donc des lignes plus hautes et plus faciles à viser
+IconSize=22

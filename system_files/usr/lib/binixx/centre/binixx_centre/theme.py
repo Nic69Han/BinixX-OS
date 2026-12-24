@@ -26,8 +26,7 @@ ACCENTS = {
 
 class Verre:
     """Teintes du « verre fumé » (docs/theme-windows-11.md, maquette « Glassy Sidebar ») : celles de la barre des tâches et des menus.
-    Les fonds sont translucides : sur un PC qui sait flouter, le thème Kvantum « verre » rend la fenêtre floutée et le Centre devient du
-    verre ; sinon la fenêtre est opaque et ces fonds n'en sont que des nuances, lisibles."""
+    Les fonds sont translucides sur une fenêtre pleine (docs/fenetres-legeres.md) : ce sont des nuances de sa couleur, toujours lisibles."""
 
     def __init__(self, sombre):
         if sombre:  # Nuit : verre fumé

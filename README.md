@@ -85,6 +85,7 @@ French documentation:
 - [Windows-style desktop theme](docs/theme-windows-11.md)
 - [Visual identity](docs/identite-visuelle.md)
 - [Glass lock and login screens](docs/verre-connexion.md)
+- [Living wallpaper (Horizon)](docs/horizon.md)
 - [Boot experience](docs/demarrage.md)
 - [NVIDIA graphics](docs/nvidia.md)
 - [Security](docs/securite.md)

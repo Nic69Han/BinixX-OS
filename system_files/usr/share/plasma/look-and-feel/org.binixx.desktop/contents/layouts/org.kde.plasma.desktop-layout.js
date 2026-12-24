@@ -52,10 +52,11 @@ panel.addWidget("org.kde.plasma.systemtray")
 panel.addWidget("org.kde.plasma.digitalclock")
 panel.addWidget("org.kde.plasma.showdesktop")
 
-// Fond d'écran BinixX OS (version sombre choisie automatiquement avec un thème sombre)
+// Fond d'écran vivant « Horizon » (docs/horizon.md) : le marcheur avance avec l'heure, le ciel suit. L'image fixe BinixX est
+// réglée aussi : c'est elle qu'on retrouve en choisissant « Image » dans les réglages du fond d'écran.
 var desktopsArray = desktopsForActivity(currentActivity())
 for (var j = 0; j < desktopsArray.length; j++) {
-    desktopsArray[j].wallpaperPlugin = "org.kde.image"
+    desktopsArray[j].wallpaperPlugin = "org.binixx.horizon"
     desktopsArray[j].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"]
     desktopsArray[j].writeConfig("Image", "file:///usr/share/wallpapers/BinixX/")
 }
