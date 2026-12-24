@@ -37,6 +37,7 @@ check_applications_gtk() {
 }
 register_check base check_applications_gtk
 
+icones_binixx_gtk() { [[ "$(reglage_gtk 3.0 gtk-icon-theme-name)" == binixx-os ]]; }
 bleu_binixx_gtk() { grep -rqsi "0c6eee\|12, *110, *238" "${TEST_HOME}/.config/gtk-3.0/colors.css"; }
 
 # Phase applications : le bureau est revenu en Aube et en texte normal ; kde-gtk-config l'a reporté aux applications GTK
@@ -52,6 +53,8 @@ check_applications_reglages() {
     fi
     valeur="$(reglage_gtk 3.0 gtk-font-name)"
     if [[ "${valeur}" == Inter* ]]; then pass "police des applications GTK : ${valeur}"; else fail "police GTK : '${valeur}' (Inter attendue)"; fi
+    # reportées par binixx-kvantum.service (binixx-ambiance kvantum) quand kde-gtk-config les a manquées
+    wait_for 30 icones_binixx_gtk || true
     valeur="$(reglage_gtk 3.0 gtk-icon-theme-name)"
     if [[ "${valeur}" == binixx-os ]]; then pass "icônes des applications GTK : ${valeur}"; else fail "icônes GTK : '${valeur}' (binixx-os attendu)"; fi
     valeur="$(reglage_gtk 3.0 gtk-cursor-theme-name)"

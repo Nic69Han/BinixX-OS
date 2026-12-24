@@ -576,6 +576,49 @@ class StyleKvantum(unittest.TestCase):
         self.assertIn("déjà en place", sorties[1])
 
 
+class IconesGtk(unittest.TestCase):
+    """Au changement d'ambiance, les applications GTK (Firefox) doivent prendre les nouvelles icônes, et non garder les précédentes."""
+
+    def setUp(self):
+        self.dossier = tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, self.dossier, True)
+        os.environ["XDG_CONFIG_HOME"] = self.dossier
+        self.addCleanup(os.environ.pop, "XDG_CONFIG_HOME", None)
+
+    def gtk(self, icones):
+        os.makedirs(os.path.join(self.dossier, "gtk-3.0"), exist_ok=True)
+        with open(os.path.join(self.dossier, "gtk-3.0", "settings.ini"), "w", encoding="utf-8") as f:
+            f.write(f"[Settings]\ngtk-font-name=Inter,  10\ngtk-icon-theme-name={icones}\n")
+
+    def bureau(self, defaut="", choisi=""):
+        return FauxKde({(os.path.join(self.dossier, "kdedefaults", "kdeglobals"), "Icons", "Theme"): defaut,
+                        (os.path.join(self.dossier, "kdeglobals"), "Icons", "Theme"): choisi})
+
+    @staticmethod
+    def signaux(faux):
+        return [c for c in faux.commandes if c[:3] == ["busctl", "--user", "emit"]]
+
+    def test_icones_en_retard_le_signal_est_envoye(self):
+        self.gtk("breeze-dark")
+        faux = self.bureau("binixx-os")
+        self.assertTrue(A.synchroniser_icones_gtk(faux, dormir=lambda _: None)[0])
+        self.assertEqual(self.signaux(faux), [["busctl", "--user", "emit", "/kdeglobals", "org.kde.kconfig.notify", "ConfigChanged",
+                                               "a{saay}", "1", "Icons", "1", "5", "84", "104", "101", "109", "101"]])
+
+    def test_rien_si_deja_d_accord_ou_si_kde_gtk_config_s_en_charge(self):
+        faux = self.bureau("binixx-os")
+        self.assertFalse(A.synchroniser_icones_gtk(faux, dormir=self.fail)[0])      # aucun réglage GTK
+        self.gtk("binixx-os")
+        self.assertFalse(A.synchroniser_icones_gtk(faux, dormir=self.fail)[0])
+        self.gtk("breeze-dark")
+        self.assertFalse(A.synchroniser_icones_gtk(faux, dormir=lambda _: self.gtk("binixx-os"))[0])
+        self.assertEqual(self.signaux(faux), [])
+
+    def test_les_icones_choisies_par_l_utilisateur_passent_avant(self):
+        self.gtk("Papirus")
+        self.assertFalse(A.synchroniser_icones_gtk(self.bureau("binixx-os", "Papirus"), dormir=self.fail)[0])
+
+
 class SansEcran(unittest.TestCase):
     """Les outils de Plasma plantent sans écran (ssh, test VM) : on leur donne la plateforme « offscreen »."""
 

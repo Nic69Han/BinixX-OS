@@ -16,7 +16,9 @@ BinixX OS les rapproche du reste du bureau.
 | Firefox | La boîte « Ouvrir » / « Enregistrer sous » de KDE, la même que dans Dolphin, au lieu de celle de GTK. Les fichiers téléchargés s'ouvrent avec l'application choisie dans KDE. Pas de question « navigateur par défaut » | `/usr/lib64/firefox/browser/defaults/preferences/binixx-prefs.js` |
 
 Un changement d'ambiance (Aube ↔ Nuit) ou de couleurs dans le Centre est reporté aux applications GTK par kde-gtk-config. Une
-application déjà ouverte peut demander d'être relancée.
+application déjà ouverte peut demander d'être relancée. kde-gtk-config relit les réglages avant que Plasma ait écrit le nouveau thème
+d'icônes : Firefox gardait les icônes de l'ambiance précédente. `binixx-kvantum.service`, qui suit déjà les changements d'ambiance pour
+Kvantum, lui envoie alors le signal qui manque (`synchroniser_icones_gtk`).
 
 ## Ce qui ne change pas
 

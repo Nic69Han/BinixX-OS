@@ -5,6 +5,8 @@ Documentation=https://github.com/Nic69Han/BinixX-OS/blob/main/docs/theme-windows
 [Path]
 # kdeglobals est réécrit à chaque changement de couleurs, par Configuration du système comme par le Centre BinixX OS
 PathChanged=%h/.config/kdeglobals
+# les valeurs du thème global (icônes) : Plasma les écrit à part, parfois après kdeglobals
+PathChanged=%h/.config/kdedefaults/kdeglobals
 Unit=binixx-kvantum.service
 
 [Install]
