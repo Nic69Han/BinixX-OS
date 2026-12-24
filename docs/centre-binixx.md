@@ -367,7 +367,7 @@ texte », ci-dessus) et pointeur de souris plus gros (36 au lieu de 24).
 
 ## Sous le capot
 
-- Python et **PySide6** (Qt 6), déjà présents dans l'image : rien de nouveau à installer.
+- Python et **PySide6** (Qt 6), installés avec l'image (`python3-pyside6`, paquet de Fedora) : rien à ajouter sur le PC.
 - Code : `system_files/usr/lib/binixx/centre/binixx_centre/` ; lanceur `usr/libexec/binixx/binixx-centre`.
 - **Ajouter une page** = ajouter un fichier dans `binixx_centre/pages/` qui définit `ORDER`, `KEY`,
   `TITLE` et `build(centre)` (et, pour le style, `ICONE` et `ACCENT`, voir ci-dessus) ; elle apparaît dans la barre
