@@ -38,6 +38,9 @@ planète, devant un soleil qui se lève. Une écharpe flotte derrière lui, un c
 Saint-Exupéry : l'esprit y est (un voyageur minuscule dans l'immensité), mais le dessin est le nôtre. L'ambre de
 l'aube est la seule touche chaude de l'identité (voir [Couleurs](#couleurs)).
 
+Sur le bureau, ce fond est devenu vivant : le marcheur avance avec l'heure, voir [horizon.md](horizon.md). L'image fixe décrite ici
+reste celle des écrans de verrouillage et de connexion, et du choix « Image ».
+
 - **Original** : tout est calculé par `branding/fond_ecran.py` (bruit fractal, étoiles, lumière, silhouette dessinée
   en formes simples), sans image tierce : **aucune licence à citer**, mêmes droits que le logo. Le résultat est
   identique à chaque exécution (graine fixe) ; chaque fond est calculé en 4K puis réduit, donc toutes les tailles

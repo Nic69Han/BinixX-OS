@@ -326,8 +326,8 @@ texte », ci-dessus) et pointeur de souris plus gros (36 au lieu de 24).
   à chaque changement de `kdeglobals`) le garde d'accord avec les couleurs ([détails](theme-windows-11.md#comment-ça-se-règle)).
 - **Comment** : l'allure se pose avec les outils de Plasma (`plasma-apply-lookandfeel` pour le thème global, puis
   `plasma-apply-colorscheme` pour le schéma de couleurs ; `lookandfeeltool` si le premier manque) :
-  les couleurs, les icônes et les fenêtres changent tout de suite, y compris dans les applications ouvertes. Le fond d'écran a une
-  version claire et une version sombre que Plasma choisit tout seul selon les couleurs.
+  les couleurs, les icônes et les fenêtres changent tout de suite, y compris dans les applications ouvertes. Le fond d'écran, lui,
+  suit l'heure ([horizon.md](horizon.md)) ; l'image fixe a une version claire et une sombre, que Plasma choisit selon les couleurs.
 - **Sans écran** (ssh, test VM) : les outils `plasma-apply-*` démarrent une application Qt et s'arrêtent sans écran ; l'outil
   leur donne alors la plateforme `offscreen` (ils écrivent les réglages et préviennent les applications par D-Bus). Avec un
   écran, rien ne change.
