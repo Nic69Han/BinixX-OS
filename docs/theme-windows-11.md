@@ -215,8 +215,8 @@ Sources : [Liquid Glass (Wikipédia)](https://en.wikipedia.org/wiki/Liquid_Glass
 - **Générateur** (`tests/themes/test_verre_plasma.py`, lancé par la CI) : chaque fond a ses neuf morceaux, ses marges et son ombre aux
   bonnes tailles ; verre translucide, version sans flou opaque ; `variantes-themes.py` sur une copie des thèmes du dépôt pose bien le
   verre dans Aube et Nuit, pas dans le contraste élevé.
-- **Fenêtres** (`tests/themes/test_verre_fenetres.py`) : fond recoloré, masque de flou sans l'ombre (côtés droits en miroir compris),
-  ids uniques, construction arrêtée si le dessin d'origine change ; Kvantum « verre » (fenêtres floutées, liste opaque).
+- **Fenêtres** (`tests/themes/test_fenetres_legeres.py`) : voir [fenetres-legeres.md](fenetres-legeres.md) ; Kvantum « verre » (menus et
+  bulles floutés, fenêtres pleines).
   `tests/image/centre/test_ambiances.py` : verre avec le flou, opaque sans ou si KWin ne répond pas, Win11OS choisi à la main respecté.
 - **VM** (`tests/vm/guest-checks.sh`) : la barre est flottante, en pilule centrée (`panelLengthMode=1`, `alignment=132` dans
   `plasmashellrc`). Les captures montrent la version sans flou (la VM n'a pas d'accélération graphique).

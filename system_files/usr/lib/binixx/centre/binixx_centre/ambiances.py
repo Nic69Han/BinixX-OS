@@ -164,6 +164,37 @@ def synchroniser_kvantum(couleurs=None, run=None, chemin=None):
     return True, f"Thème Kvantum « {voulu} » en place."
 
 
+def icones_voulues(run=None):
+    """Le thème d'icônes en place : celui choisi par l'utilisateur, sinon celui du thème global (rangé par Plasma dans kdedefaults)."""
+    base = os.path.expanduser(os.environ.get("XDG_CONFIG_HOME") or "~/.config")
+    return (lire(os.path.join(base, "kdeglobals"), "Icons", "Theme", run)
+            or lire(os.path.join(base, "kdedefaults", "kdeglobals"), "Icons", "Theme", run))
+
+
+def icones_gtk():
+    """Le thème d'icônes que kde-gtk-config a donné aux applications GTK du compte ; "" s'il n'a rien écrit."""
+    base = os.path.expanduser(os.environ.get("XDG_CONFIG_HOME") or "~/.config")
+    lecteur = _lire_kvantum(os.path.join(base, "gtk-3.0", "settings.ini"))
+    return lecteur.get("Settings", "gtk-icon-theme-name", fallback="").strip() if lecteur else ""
+
+
+def synchroniser_icones_gtk(run=None, attente=2, dormir=time.sleep):
+    """Fait suivre le thème d'icônes aux applications GTK (Firefox) ; (prévenu, message). Au changement de thème global, kde-gtk-config
+    relit tout dès que le nom du thème change, donc avant que Plasma ait écrit les icônes dans kdedefaults ; et cette écriture-là
+    est signalée sous un autre nom que /kdeglobals, le seul qu'il écoute. Firefox gardait alors les icônes de l'ambiance précédente. On envoie le signal qui manque, celui de KConfig :
+    kde-gtk-config relit les réglages et reporte les icônes lui-même."""
+    if not icones_gtk() or icones_gtk() == icones_voulues(run):
+        return False, "Icônes des applications GTK : déjà d'accord."
+    dormir(attente)     # kde-gtk-config est peut-être en train de le faire
+    voulu = icones_voulues(run)
+    if not voulu or icones_gtk() == voulu:
+        return False, "Icônes des applications GTK : déjà d'accord."
+    cle = [str(octet) for octet in b"Theme"]
+    code, _ = (run or launch.run)(["busctl", "--user", "emit", "/kdeglobals", "org.kde.kconfig.notify", "ConfigChanged", "a{saay}",
+                                   "1", "Icons", "1", str(len(cle)), *cle], timeout=15)
+    return code == 0, f"Icônes des applications GTK : passage à « {voulu} » demandé."
+
+
 def _sans_ecran():
     """Les outils plasma-apply-* démarrent une application Qt : sans écran (ssh, test, tâche programmée) elle s'arrête avant
     d'avoir rien fait. On leur donne alors la plateforme « offscreen » : ils écrivent les réglages et préviennent les
@@ -370,6 +401,9 @@ def main(argv=None, run=None, sortie=print, chemin_marqueur=None, chemin_texte=N
     if args.action == "kvantum":
         _, message = synchroniser_kvantum(None, run)
         sortie(message)
+        prevenu, message = synchroniser_icones_gtk(run)
+        if prevenu:
+            sortie(message)
         return 0
     if args.action == "appliquer":
         reussi, message = appliquer(args.ambiance, run)
