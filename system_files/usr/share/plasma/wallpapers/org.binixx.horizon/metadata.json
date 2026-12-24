@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Projet BinixX OS"
+            }
+        ],
+        "Description": "Le marcheur avance sur l'horizon avec l'heure ; le ciel passe de l'aube au jour, puis à la nuit",
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "org.binixx.horizon",
+        "License": "Apache-2.0",
+        "Name": "Horizon BinixX",
+        "Website": "https://github.com/Nic69Han/BinixX-OS"
+    },
+    "X-Plasma-APIVersion": "2"
+}

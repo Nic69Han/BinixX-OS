@@ -10,8 +10,8 @@ Et la bascule automatique « Aube le jour, Nuit le soir », activée d'office (v
 la coupe, sinon Plasma reviendrait à Aube ou à Nuit au prochain lever ou coucher du soleil (un contraste élevé perdu le soir).
 
 L'allure se pose avec les outils de Plasma (plasma-apply-lookandfeel, plasma-apply-colorscheme), qui changent tout de suite
-les couleurs, les icônes, le style des fenêtres et les applications ouvertes ; le fond d'écran, lui, a deux versions (claire et
-sombre) que Plasma choisit tout seul selon les couleurs. On relit toujours kdeglobals pour vérifier que ça a marché : on
+les couleurs, les icônes, le style des fenêtres et les applications ouvertes ; le fond d'écran, lui, suit l'heure
+(docs/horizon.md) ; l'image fixe a deux versions, claire et sombre, que Plasma choisit selon les couleurs. On relit toujours kdeglobals pour vérifier que ça a marché : on
 n'annonce rien sur la foi du code de sortie d'un outil. L'ambiance en cours se reconnaît à son schéma de couleurs.
 
 Aube et Nuit prennent le style Windows 11 du projet Win11OS KDE (docs/theme-windows-11.md) : les boutons, cases et barres de
@@ -38,7 +38,7 @@ THEME_CURSEUR = "binixx-curseurs"   # le pointeur BinixX : blanc, fin, contour b
 # BinixX-Win11-* : les thèmes Kvantum de Win11OS KDE rendus opaques à la construction (build_files/variantes-themes.py), posés par défaut.
 # Win11OS-* : les thèmes d'origine, translucides, qu'on peut choisir à la main dans Kvantum Manager sur un PC qui sait flouter : on les suit
 # aussi (un thème clair sous des couleurs sombres serait illisible), sans jamais les remplacer par les opaques.
-# BinixX-Win11-*-verre : le « verre fumé » des fenêtres (barre d'outils et panneaux latéraux floutés, contenu opaque), posé à la place des
+# BinixX-Win11-*-verre : les mêmes fenêtres pleines, avec les menus et les bulles en verre dépoli, posé à la place des
 # opaques quand le flou de KWin est actif, et inversement (machine virtuelle, vieux PC, profil léger) : voir synchroniser_kvantum.
 KVANTUM_PAR_COULEURS = {"BinixXClair": "BinixX-Win11-light", "BinixXSombre": "BinixX-Win11-dark"}
 KVANTUM_VERRE_PAR_COULEURS = {"BinixXClair": "BinixX-Win11-light-verre", "BinixXSombre": "BinixX-Win11-dark-verre"}

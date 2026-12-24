@@ -122,17 +122,12 @@ applications gardent un contenu opaque (lisibilité, comme le « Mica » de Wind
   L'accent reste le **bleu BinixX** (nuance forte `#0C6EEE` et pastel `#ADCFFB`, couleurs `BinixXClair` / `BinixXSombre`, voir [identite-visuelle.md](identite-visuelle.md)) pour la sélection, le survol et le focus.
 - Le reste du thème Plasma (boutons, onglets, barres de défilement, fonds des widgets du bureau) reste celui de Win11OS KDE. Le contraste
   élevé n'a pas de verre (Breeze opaque).
-- **Fenêtres** (étape 2) :
-  - **barre de titre** : la décoration de Win11OS KDE recolorée en verre fumé (`#181822` à 82 % en Nuit, blanc à 84 % en Aube), avec
-    un **masque de flou** (`mask-*` dans `decoration.svg`) qu'Aurorae passe à KWin : la barre de titre et le cadre sont floutés, pas
-    l'ombre (`build_files/verre_fenetres.py`, thèmes `BinixX-Verre-light` / `-dark`). L'opacité reste lisible sans flou (la
-    décoration d'origine, à 65 %, laissait lire les fenêtres du dessous) ;
-  - **barre d'outils et panneaux latéraux** (Kvantum) : le thème `BinixX-Win11-*-verre` (fenêtres translucides et floutées, mais la liste
-    des fichiers de Dolphin et PCManFM opaque) est posé **seulement quand le flou de KWin est actif** ; sinon, l'opaque
-    `BinixX-Win11-*`. `binixx-ambiance kvantum` le décide (`isEffectLoaded blur` sur le bus de KWin) à l'ouverture de session
-    (`/etc/xdg/autostart/binixx-verre-fenetres.desktop`, après KWin), à chaque changement de couleurs, et quand on active ou coupe le
-    profil léger depuis le Centre. Kvantum ne change qu'au prochain lancement d'une application. Un thème choisi à la main (Kvantum
-    Manager, Win11OS d'origine) n'est jamais remplacé.
+- **Fenêtres** : pleines et légères, voir [fenetres-legeres.md](fenetres-legeres.md). Le verre y est réservé aux menus et aux bulles :
+  le thème Kvantum `BinixX-Win11-*-verre` est posé **seulement quand le flou de KWin est actif** ; sinon, `BinixX-Win11-*`, aux menus
+  pleins. `binixx-ambiance kvantum` le décide (`isEffectLoaded blur` sur le bus de KWin) à l'ouverture de session
+  (`/etc/xdg/autostart/binixx-verre-fenetres.desktop`, après KWin), à chaque changement de couleurs, et quand on active ou coupe le
+  profil léger depuis le Centre. Kvantum ne change qu'au prochain lancement d'une application. Un thème choisi à la main (Kvantum
+  Manager, Win11OS d'origine) n'est jamais remplacé.
 - **Centre BinixX** (étape 3) : barre latérale en panneau de verre fumé, cartes en verre, clair ou sombre selon l'ambiance
   ([centre-binixx.md](centre-binixx.md#présentation-commune)).
 

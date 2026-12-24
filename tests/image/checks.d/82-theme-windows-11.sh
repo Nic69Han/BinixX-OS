@@ -77,35 +77,42 @@ plasma_verre() ( # plasma_verre <thème d'origine> <variante>
     test "$(readlink -f "${aval}/widgets/tasks.svgz")" = "${amont}/widgets/tasks.svgz"
 )
 
-# Fenêtres en verre fumé (build_files/verre_fenetres.py) : barre de titre recolorée avec son masque de flou (Aurorae le passe à KWin),
-# boutons d'origine ; Kvantum « -verre » (fenêtres floutées, liste des fichiers opaque), posé seulement quand le flou de KWin est actif
+# Fenêtres légères (build_files/fenetres_legeres.py) : cadre plein, de la couleur de la fenêtre, aux quatre coins arrondis, boutons de
+# BinixX OS ; Kvantum « -verre » (menus et bulles floutés, fenêtres pleines), posé seulement quand le flou de KWin est actif
 fenetres_verre() ( # fenetres_verre <light|dark>
     set -e
     a=/usr/share/aurorae/themes
     d="${a}/BinixX-Verre-$1"
     test -f "${d}/decoration.svg" && test ! -L "${d}/decoration.svg"
-    grep -q 'build_files/verre_fenetres.py' "${d}/decoration.svg"
-    for morceau in topleft top topright left right bottomleft bottom bottomright; do
-        grep -q "id=\"mask-${morceau}\"" "${d}/decoration.svg"
+    grep -q 'build_files/fenetres_legeres.py' "${d}/decoration.svg"
+    for morceau in topleft top topright left center right bottomleft bottom bottomright; do
+        grep -q "id=\"decoration-${morceau}\"" "${d}/decoration.svg"
+        grep -q "id=\"decoration-inactive-${morceau}\"" "${d}/decoration.svg"
     done
-    grep -q 'href="#mask-left"' "${d}/decoration.svg"
+    # la fenêtre, la barre de titre et les couleurs de Plasma : une seule teinte
+    teinte='#F6F8FC'; rvb=246,248,252; schema=BinixXClair
+    if [[ "$1" == dark ]]; then teinte='#1B1F2B'; rvb=27,31,43; schema=BinixXSombre; fi
+    grep -q "fill=\"${teinte}\"" "${d}/decoration.svg"
+    grep -qx "window.color=${teinte}" "/usr/share/Kvantum/BinixX-Win11-$1/BinixX-Win11-$1.kvconfig"
+    test "$(kreadconfig6 --file "/usr/share/color-schemes/${schema}.colors" --group Colors:Window --key BackgroundNormal)" = "${rvb}"
     grep -qx "X-KDE-PluginInfo-Name=BinixX-Verre-$1" "${d}/metadata.desktop"
     grep -q '^\[Layout\]' "${d}/BinixX-Verre-$1rc"
     for bouton in close maximize minimize restore; do
-        test "$(readlink -f "${d}/${bouton}.svg")" = "${a}/Win11OS-$1/${bouton}.svg"
+        test ! -L "${d}/${bouton}.svg" && grep -q 'id="hover-center"' "${d}/${bouton}.svg"
     done
     k="/usr/share/Kvantum/BinixX-Win11-$1-verre/BinixX-Win11-$1-verre.kvconfig"
-    for c in translucent_windows blurring popup_blurring; do grep -qx "${c}=true" "${k}"; done
-    for c in transparent_dolphin_view transparent_pcmanfm_view; do grep -qx "${c}=false" "${k}"; done
-    cmp "/usr/share/Kvantum/BinixX-Win11-$1-verre/BinixX-Win11-$1-verre.svg" "/usr/share/Kvantum/BinixX-Win11-$1/BinixX-Win11-$1.svg"
+    grep -qx 'popup_blurring=true' "${k}"
+    for c in translucent_windows blurring transparent_dolphin_view transparent_pcmanfm_view; do grep -qx "${c}=false" "${k}"; done
+    for theme in "BinixX-Win11-$1" "BinixX-Win11-$1-verre"; do
+        grep -q 'id="binixx-fenetres-legeres"' "/usr/share/Kvantum/${theme}/${theme}.svg"
+    done
 )
-check "fenêtres d'Aube en verre fumé (barre de titre BinixX-Verre-light floutée, Kvantum BinixX-Win11-light-verre)" fenetres_verre light
-check "fenêtres de Nuit en verre fumé (barre de titre BinixX-Verre-dark floutée, Kvantum BinixX-Win11-dark-verre)" fenetres_verre dark
-check "à l'ouverture de session, les fenêtres passent au verre si le flou est actif (autostart binixx-verre-fenetres)" bash -c \
+check "fenêtres d'Aube légères (cadre BinixX-Verre-light, Kvantum et couleurs de la même teinte, menus en verre avec le flou)" fenetres_verre light
+check "fenêtres de Nuit légères (cadre BinixX-Verre-dark, Kvantum et couleurs de la même teinte, menus en verre avec le flou)" fenetres_verre dark
+check "à l'ouverture de session, les menus passent au verre si le flou est actif (autostart binixx-verre-fenetres)" bash -c \
     "grep -qx 'Exec=/usr/libexec/binixx/binixx-ambiance kvantum' /etc/xdg/autostart/binixx-verre-fenetres.desktop && grep -qx 'X-KDE-autostart-phase=2' /etc/xdg/autostart/binixx-verre-fenetres.desktop"
 
-# Le bleu BinixX dans Kvantum (build_files/variantes-themes.py) : la couleur d'accent du dessin d'origine remplacée par #0C6EEE, rien
-# d'autre ; sélection et liens du .kvconfig au bleu BinixX
+# Le bleu BinixX dans Kvantum (build_files/variantes-themes.py) : la couleur d'accent du dessin d'origine remplacée par #0C6EEE ; sélection et liens du .kvconfig au bleu BinixX
 kvantum_bleu() ( # kvantum_bleu <thème d'origine> <variante> <light|dark>
     set -e
     k=/usr/share/Kvantum
@@ -114,8 +121,9 @@ kvantum_bleu() ( # kvantum_bleu <thème d'origine> <variante> <light|dark>
     if [[ "$3" == dark ]]; then accent='#4bc8ff'; lien='#ADCFFB'; fi
     ! grep -qi "${accent}" "${k}/$2/$2.svg"
     grep -qi '#0c6eee' "${k}/$2/$2.svg"
-    cmp <(sed "s/${accent}/ACCENT/gI" "${k}/$1/$1.svg") <(sed 's/#0c6eee/ACCENT/gI' "${k}/$2/$2.svg")
-    grep -qx 'highlight.color=#0C6EEE' "${k}/$2/$2.kvconfig"
+    selection='#ADCFFB'
+    if [[ "$3" == dark ]]; then selection='#0C6EEE'; fi
+    grep -qx "highlight.color=${selection}" "${k}/$2/$2.kvconfig"
     grep -qx "link.color=${lien}" "${k}/$2/$2.kvconfig"
 )
 
@@ -124,7 +132,7 @@ for variante in light dark; do
     aval="BinixX-Win11-${variante}"
     check "${aval} : thème Kvantum sans transparence ni flou (huit réglages à false)" bash -c \
         "k=/usr/share/Kvantum/${aval}/${aval}.kvconfig; for c in translucent_windows blurring popup_blurring transparent_dolphin_view transparent_pcmanfm_sidepane transparent_pcmanfm_view transparent_menutitle blur_translucent; do grep -qx \"\${c}=false\" \${k} || exit 1; done"
-    check "${aval} : thème Kvantum au bleu BinixX (accent #0C6EEE), sinon même dessin que ${amont}" kvantum_bleu "${amont}" "${aval}" "${variante}"
+    check "${aval} : thème Kvantum au bleu BinixX (accent #0C6EEE, sélection et liens)" kvantum_bleu "${amont}" "${aval}" "${variante}"
     check "${amont} : le thème Kvantum d'origine est resté translucide (inchangé)" bash -c \
         "grep -qx 'translucent_windows=true' /usr/share/Kvantum/${amont}/${amont}.kvconfig"
     check "${aval} : thème Plasma sans la section Wallpaper du thème d'origine, nommé ${aval}" bash -c \

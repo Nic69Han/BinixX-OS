@@ -170,7 +170,9 @@ cp -a --update=none "${LNF_DIR}/org.kde.breezedark.desktop/." "${LNF_DIR}/org.bi
 # (sélection, survol, focus, liens), comme les couleurs d'accent de Zorin OS 18. Le bleu BinixX (docs/identite-visuelle.md) :
 # la nuance forte #0C6EEE pour la sélection (texte blanc lisible, 4,7:1), le pastel #ADCFFB pour les liens et le focus en sombre. Générées
 # depuis les fichiers de Brise de l'image, pour suivre ses mises à jour.
-python3 - <<'PYEOF'
+PYTHONPATH=/ctx python3 - <<'PYEOF'
+import fenetres_legeres
+
 SCHEMES = {
     # Brise : (fichier BinixX OS, nom affiché, couleurs remplacées)
     "BreezeLight": ("BinixXClair", "BinixX OS clair",
@@ -195,7 +197,8 @@ for source, (scheme, name, colors) in SCHEMES.items():
     if replaced < 20:  # Brise a changé de couleurs : à revoir
         raise SystemExit(f"{source}.colors : {replaced} couleurs d'accent remplacées seulement")
     with open(f"/usr/share/color-schemes/{scheme}.colors", "w", encoding="utf-8") as f:
-        f.writelines(lines)
+        # surfaces des fenêtres légères : les applications sans Kvantum (Centre, GTK) ont les mêmes fonds que les autres
+        f.write(fenetres_legeres.poser_schema("".join(lines), "light" if scheme == "BinixXClair" else "dark"))
     print(f"{scheme}.colors : {replaced} couleurs d'accent BinixX OS")
 PYEOF
 
