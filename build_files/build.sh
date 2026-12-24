@@ -129,8 +129,15 @@ ENTERPRISE=(
     sssd-ad
 )
 
+# Centre BinixX OS et plaques d'icônes : PySide6 (Qt pour Python). Demandé ici et non attendu de l'image de base, qui l'a retiré en
+# novembre 2026 : plus aucune image ne se construisait.
+CENTRE=(
+    python3-pyside6
+)
+
 dnf5 -y install \
     "${ADMINISTRATION[@]}" \
+    "${CENTRE[@]}" \
     "${FONTS[@]}" \
     "${PRINTING[@]}" \
     "${SCANNING[@]}" \
@@ -198,7 +205,7 @@ PYEOF
 # look-and-feel/*/contents/defaults). La couleur d'un dossier se change au clic droit (binixx-couleur-dossier).
 python3 /ctx/icones-binixx.py
 # Puis chaque application fournie sur sa plaque « squircle » (fond du logo, ou verre teinté de sa couleur), comme sur un téléphone :
-# binixx_centre/plaques.py, rendu par Qt (PySide6, déjà dans l'image pour le Centre), dans binixx-os et binixx-os-dark
+# binixx_centre/plaques.py, rendu par Qt (PySide6, installé en section 2 pour le Centre), dans binixx-os et binixx-os-dark
 PYTHONPATH=/usr/lib/binixx/centre QT_QPA_PLATFORM=offscreen python3 -m binixx_centre.plaques --systeme
 
 # Variantes des thèmes (build_files/variantes-themes.py, qui échoue si un réglage ou un fond attendu a disparu des thèmes d'origine, laissés
