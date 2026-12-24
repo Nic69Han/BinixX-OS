@@ -162,6 +162,7 @@ jobs:
         run: |
           # QtSvg measures each piece exactly as Plasma (KSvg) does: a piece half a pixel too large leaves a visible seam
           python3 -m pip install --quiet pyside6-essentials
+          # The living wallpaper (docs/horizon.md) is drawn here too, by Qt Quick, without Plasma
           QT_QPA_PLATFORM=offscreen python3 -m unittest discover -s tests/themes
 
       # BinixX OS silent boot (docs/demarrage.md): the tool that reads the VM screen during boot (the VM test relies on it to

@@ -77,7 +77,7 @@ class Page(QWidget):
         retour.clicked.connect(lambda: centre.show_page("parametres"))
         page.addWidget(retour, 0, Qt.AlignLeft)
         page.addWidget(widgets.entete(
-            "Ambiances", "Changez l'allure de tout le bureau en un clic : couleurs, icônes, fenêtres et fond d'écran. "
+            "Ambiances", "Changez l'allure de tout le bureau en un clic : couleurs, icônes et fenêtres. "
                          "Un autre clic suffit pour changer d'avis.", ICONE, ACCENT))
 
         page.addWidget(widgets.section("Choisir une allure", ACCENT))
@@ -107,7 +107,7 @@ class Page(QWidget):
             "Activer", self.basculer_auto, icone="clock", couleurs=ACCENT)
         page.addWidget(self.auto)
         page.addWidget(widgets.discret(
-            "Le fond d'écran suit : clair avec Aube, sombre avec Nuit et Contraste élevé."))
+            "Le fond d'écran, lui, suit l'heure : le marcheur avance et le ciel change du matin au soir."))
 
         page.addWidget(widgets.section("Plus grand", ACCENT))
         self.grand = widgets.carte(

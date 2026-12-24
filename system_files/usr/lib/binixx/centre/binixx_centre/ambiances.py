@@ -10,8 +10,8 @@ Et la bascule automatique « Aube le jour, Nuit le soir », activée d'office (v
 la coupe, sinon Plasma reviendrait à Aube ou à Nuit au prochain lever ou coucher du soleil (un contraste élevé perdu le soir).
 
 L'allure se pose avec les outils de Plasma (plasma-apply-lookandfeel, plasma-apply-colorscheme), qui changent tout de suite
-les couleurs, les icônes, le style des fenêtres et les applications ouvertes ; le fond d'écran, lui, a deux versions (claire et
-sombre) que Plasma choisit tout seul selon les couleurs. On relit toujours kdeglobals pour vérifier que ça a marché : on
+les couleurs, les icônes, le style des fenêtres et les applications ouvertes ; le fond d'écran, lui, suit l'heure
+(docs/horizon.md) ; l'image fixe a deux versions, claire et sombre, que Plasma choisit selon les couleurs. On relit toujours kdeglobals pour vérifier que ça a marché : on
 n'annonce rien sur la foi du code de sortie d'un outil. L'ambiance en cours se reconnaît à son schéma de couleurs.
 
 Aube et Nuit prennent le style Windows 11 du projet Win11OS KDE (docs/theme-windows-11.md) : les boutons, cases et barres de
