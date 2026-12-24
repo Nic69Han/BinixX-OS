@@ -191,15 +191,15 @@ class Pose(unittest.TestCase):
                 kvantum = os.path.join(self.dossier, "Kvantum", f"BinixX-Win11-{variante}-verre", f"BinixX-Win11-{variante}-verre.kvconfig")
                 with open(kvantum, encoding="utf-8") as fichier:
                     texte = fichier.read()
-                for cle in ("translucent_windows", "blurring", "popup_blurring"):
-                    self.assertRegex(texte, rf"(?m)^{cle}=true$")
-                for cle in ("transparent_dolphin_view", "transparent_pcmanfm_view"):
+                self.assertRegex(texte, r"(?m)^popup_blurring=true$")    # menus et bulles en verre, fenêtres pleines
+                for cle in ("translucent_windows", "blurring", "transparent_dolphin_view", "transparent_pcmanfm_view"):
                     self.assertRegex(texte, rf"(?m)^{cle}=false$")
                 aurorae = os.path.join(self.dossier, "aurorae", "themes", f"BinixX-Verre-{variante}")
                 self.assertTrue(os.path.isfile(os.path.join(aurorae, f"BinixX-Verre-{variante}rc")))
                 self.assertFalse(os.path.islink(os.path.join(aurorae, "decoration.svg")))
-                self.assertTrue(os.path.islink(os.path.join(aurorae, "close.svg")))
-                self.assertTrue(os.path.exists(os.path.join(aurorae, "close.svg")))
+                self.assertFalse(os.path.islink(os.path.join(aurorae, "close.svg")))
+                self.assertTrue(os.path.islink(os.path.join(aurorae, "keepabove.svg")))
+                self.assertTrue(os.path.exists(os.path.join(aurorae, "keepabove.svg")))
                 with open(os.path.join(aurorae, "metadata.desktop"), encoding="utf-8") as fichier:
                     self.assertIn(f"X-KDE-PluginInfo-Name=BinixX-Verre-{variante}", fichier.read())
 
