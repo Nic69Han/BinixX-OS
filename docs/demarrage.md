@@ -48,6 +48,11 @@ pas.
 | `systemd.show_status=auto`, `rd.systemd.show_status=auto` | systemd n'affiche son avancement que si le démarrage traîne ou échoue. Avec `quiet` seul, il se tairait **même en cas d'échec** |
 | `plymouth.ignore-serial-consoles` | Un port série (support, serveurs) ne force pas le mode texte |
 
+Un seul service en échec suffit pour que `auto` se mette à écrire. `systemd-remount-fs.service` échouait à chaque démarrage : il voulait
+remonter la racine, une image en lecture seule que rien ne peut remonter. Le texte apparaissait alors par moments, une seconde, entre
+l'écran de démarrage et la connexion. Le service est ignoré sur BinixX OS
+(`usr/lib/systemd/system/systemd-remount-fs.service.d/50-binixx.conf`).
+
 Volontairement absents : `vt.global_cursor_default=0` (le curseur des consoles de dépannage, `Ctrl + Alt + F3`, resterait invisible).
 
 ## Le menu GRUB discret
