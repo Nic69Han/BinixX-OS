@@ -22,6 +22,7 @@ ACCENTS = {
     "bleu-fonce": ("#1D4ED8", "#60A5FA"),
     "lime": ("#4D7C0F", "#A3E635"),
     "ardoise": ("#475569", "#94A3B8"),
+    "ocean": ("#0369A1", "#38BDF8"),
 }
 
 class Verre:
@@ -90,6 +91,10 @@ QLineEdit#recherche {{
     padding: 9px 14px; font-size: 11.5pt; selection-background-color: {BLUE};
 }}
 QLineEdit#recherche:focus {{ border-color: {SKY}; }}
+QLineEdit#champ {{
+    border: 1px solid palette(mid); border-radius: 12px; padding: 0 14px; background: palette(base); font-size: 11pt;
+}}
+QLineEdit#champ:focus {{ border: 2px solid {BLUE}; padding: 0 13px; }}
 QListWidget#categories {{ background: transparent; border: none; outline: 0; font-size: 10.5pt; }}
 QListWidget#categories::item {{ padding: 4px 8px; margin: 1px 0; border-radius: 14px; }}
 QListWidget#categories::item:hover {{ background: rgba(12,110,238,0.10); }}

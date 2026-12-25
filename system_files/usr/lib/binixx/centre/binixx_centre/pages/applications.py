@@ -49,6 +49,10 @@ class Page(QWidget):
         if self.erreur:
             page.addWidget(QLabel(f"Le catalogue n'a pas pu être lu : {self.erreur}"))
 
+        self.sites = widgets.carte("Un site en application", "Votre banque, les impôts, le logiciel de votre entreprise, dans le menu.",
+                                   "Ajouter un site", lambda: centre.show_page("sites"), icone="globe", couleurs=theme.ACCENTS["ocean"])
+        page.addWidget(self.sites)
+
         installees = launch.installed_flatpaks()
         for categorie, groupe in applications.par_categorie(self.proposees):
             page.addWidget(widgets.section(categorie, ACCENT))
