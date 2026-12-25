@@ -619,6 +619,56 @@ class IconesGtk(unittest.TestCase):
         self.assertFalse(A.synchroniser_icones_gtk(self.bureau("binixx-os", "Papirus"), dormir=self.fail)[0])
 
 
+class SuivreLesCouleurs(unittest.TestCase):
+    """systemd ne voit pas un changement de couleurs arrivé pendant que le service travaille : le service doit le voir lui-même."""
+
+    def setUp(self):
+        self.dossier = tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, self.dossier, True)
+        os.environ["XDG_CONFIG_HOME"] = self.dossier
+        self.addCleanup(os.environ.pop, "XDG_CONFIG_HOME", None)
+
+    def ecrire(self, texte, nom="kdeglobals"):
+        chemin = os.path.join(self.dossier, nom)
+        os.makedirs(os.path.dirname(chemin), exist_ok=True)
+        with open(chemin + ".neuf", "w", encoding="utf-8") as f:
+            f.write(texte)
+        os.replace(chemin + ".neuf", chemin)
+
+    def test_la_bascule_du_soir_pendant_le_travail_du_service(self):
+        # test VM du 25/12/2026 : couleurs claires lues, puis Nuit posée pendant l'attente ; le thème Kvantum restait clair
+        reglages = {("kdeglobals", "General", "ColorScheme"): "BinixXClair"}
+        bureau, attentes = FauxKde(reglages), []
+        self.ecrire("clair")
+
+        def dormir(secondes):
+            attentes.append(secondes)
+            if len(attentes) == 1:
+                bureau.valeurs[("kdeglobals", "General", "ColorScheme")] = "BinixXSombre"
+                self.ecrire("sombre")
+
+        A.suivre_couleurs(bureau, dormir=dormir)
+        self.assertEqual(A.theme_kvantum(), "BinixX-Win11-dark")
+        self.assertEqual(len(attentes), 2)      # un second passage, et pas davantage
+
+    def test_les_icones_ecrites_a_part_relancent_aussi(self):
+        attentes = []
+
+        def dormir(secondes):
+            attentes.append(secondes)
+            if len(attentes) == 1:
+                self.ecrire("icones", os.path.join("kdedefaults", "kdeglobals"))
+
+        A.suivre_couleurs(FauxKde({("kdeglobals", "General", "ColorScheme"): "BinixXClair"}), dormir=dormir)
+        self.assertEqual(len(attentes), 2)
+
+    def test_s_arrete_meme_si_le_fichier_change_sans_cesse(self):
+        compte = iter(range(1000))
+        messages = A.suivre_couleurs(FauxKde({("kdeglobals", "General", "ColorScheme"): "BinixXClair"}),
+                                     dormir=lambda _: self.ecrire("x" * next(compte)), passages=5)
+        self.assertEqual(len(messages), 5)
+
+
 class SansEcran(unittest.TestCase):
     """Les outils de Plasma plantent sans écran (ssh, test VM) : on leur donne la plateforme « offscreen »."""
 
