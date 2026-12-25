@@ -195,6 +195,38 @@ def synchroniser_icones_gtk(run=None, attente=2, dormir=time.sleep):
     return code == 0, f"Icônes des applications GTK : passage à « {voulu} » demandé."
 
 
+def _etat_des_couleurs():
+    """De quoi voir qu'un des deux fichiers surveillés par binixx-kvantum.path a été réécrit (KConfig remplace le fichier)."""
+    base = os.path.expanduser(os.environ.get("XDG_CONFIG_HOME") or "~/.config")
+    etat = []
+    for nom in ("kdeglobals", os.path.join("kdedefaults", "kdeglobals")):
+        try:
+            infos = os.stat(os.path.join(base, nom))
+            etat.append((infos.st_ino, infos.st_mtime_ns, infos.st_size))
+        except OSError:
+            etat.append(None)
+    return etat
+
+
+def suivre_couleurs(run=None, dormir=time.sleep, calme=1, passages=30):
+    """Ce que fait binixx-kvantum.service : le thème Kvantum puis les icônes GTK suivent les couleurs ; rend les messages.
+    systemd ne regarde plus les fichiers tant que le service tourne : un changement arrivé pendant ce temps (la bascule du soir juste
+    après un choix à la main) serait perdu, et les boutons resteraient clairs sur un bureau sombre. On recommence donc jusqu'à ce que
+    plus rien n'ait bougé, `calme` seconde comprise (un thème global s'écrit en plusieurs fois)."""
+    messages = []
+    for _ in range(passages):
+        avant = _etat_des_couleurs()
+        _, message = synchroniser_kvantum(None, run)
+        messages.append(message)
+        prevenu, message = synchroniser_icones_gtk(run, dormir=dormir)
+        if prevenu:
+            messages.append(message)
+        dormir(calme)
+        if _etat_des_couleurs() == avant:
+            break
+    return messages
+
+
 def _sans_ecran():
     """Les outils plasma-apply-* démarrent une application Qt : sans écran (ssh, test, tâche programmée) elle s'arrête avant
     d'avoir rien fait. On leur donne alors la plateforme « offscreen » : ils écrivent les réglages et préviennent les
@@ -399,10 +431,7 @@ def main(argv=None, run=None, sortie=print, chemin_marqueur=None, chemin_texte=N
         sortie(f"auto={'oui' if bascule_auto_active(run) else 'non'}")
         return 0
     if args.action == "kvantum":
-        _, message = synchroniser_kvantum(None, run)
-        sortie(message)
-        prevenu, message = synchroniser_icones_gtk(run)
-        if prevenu:
+        for message in suivre_couleurs(run):
             sortie(message)
         return 0
     if args.action == "appliquer":
