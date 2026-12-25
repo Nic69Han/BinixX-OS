@@ -18,24 +18,25 @@ CARTES = [
      lambda centre: centre.show_page("catalogue") or launch.open_discover(), "search", theme.ACCENTS["orange"]),
     ("Brancher OneDrive et Microsoft 365", "Mes fichiers OneDrive dans le dossier personnel.", "OneDrive",
      lambda centre: launch.open_app("binixx-onedrive"), "cloud", theme.ACCENTS["bleu"]),
-    ("Installer des applications", "VLC, LibreOffice, Spotify… : on coche, BinixX OS installe. Discover reste là pour le reste.",
+    ("Installer des applications", "VLC, LibreOffice, Spotify… : on coche, BinixX OS installe. La Boutique a tout le reste.",
      "Choisir mes applications", lambda centre: centre.show_page("applications"), "download", theme.ACCENTS["violet"]),
     ("Choisir clair ou sombre", "Le thème BinixX OS existe en deux versions.", "Apparence",
-     lambda centre: launch.open_settings("kcm_lookandfeel"), "sun", theme.ACCENTS["ambre"]),
+     lambda centre: centre.show_page("ambiances"), "sun", theme.ACCENTS["ambre"]),
     ("Administrer le PC", "Mises à jour, retour arrière, disques, pare-feu, domaine.", "Administration",
      lambda centre: launch.open_app("binixx-administration"), "settings", theme.ACCENTS["sarcelle"]),
 ]
 
 # (sous Windows, sous BinixX OS)
 EQUIVALENCES = [
-    ("Menu Démarrer", "Le bouton BinixX OS, en haut à gauche"),
-    ("Explorateur de fichiers", "Dolphin (barre en haut de l'écran)"),
-    ("Paramètres, Panneau de configuration", "Paramètres (menu BinixX OS) ; les réglages avancés : Configuration du système"),
-    ("Microsoft Store, Windows Update", "Discover"),
-    ("Gestionnaire des tâches (Ctrl+Maj+Échap)", "Moniteur système (Ctrl+Échap)"),
-    ("Outil Capture d'écran", "Spectacle (touche Impr. écran)"),
+    ("Menu Démarrer", "Le logo BinixX, à gauche de la barre, ou la touche Windows"),
+    ("Explorateur de fichiers", "Fichiers (Windows + E)"),
+    ("Paramètres", "Paramètres (Windows + I)"),
+    ("Microsoft Store", "Boutique"),
+    ("Windows Update", "Paramètres, Mises à jour"),
+    ("Gestionnaire des tâches", "Pareil : Ctrl + Maj + Échap"),
+    ("Outil Capture d'écran", "Pareil : Windows + Maj + S"),
     ("Imprimer en PDF", "Imprimante « PDF », déjà installée"),
-    ("Changer de fenêtre (Alt+Tab)", "Pareil : Alt+Tab"),
+    ("Changer de fenêtre", "Pareil : Alt + Tab"),
 ]
 
 

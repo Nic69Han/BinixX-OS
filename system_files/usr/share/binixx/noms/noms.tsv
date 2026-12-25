@@ -1,0 +1,18 @@
+# Noms clairs des applications fournies avec BinixX OS (docs/noms-clairs.md). Colonnes séparées par des tabulations :
+# identifiant du lanceur, nom français, nom anglais, à quoi ça sert (français).
+# On nomme ce que fait l'application, avec les mots de Windows ; le vrai nom reste un mot-clé, donc trouvable. Les marques connues
+# (Firefox, Thunderbird, ONLYOFFICE…) gardent leur nom.
+org.kde.dolphin	Fichiers	Files	Explorateur de fichiers
+org.kde.discover	Boutique	App Store	Installer et mettre à jour des applications
+org.kde.okular	Lecteur PDF	PDF Reader	Lire et annoter un document
+org.kde.skanpage	Scanner	Scanner	Numériser un document
+org.kde.spectacle	Capture d'écran	Screenshot	Photographier ou filmer l'écran
+org.kde.gwenview	Photos	Photos	Voir et retoucher ses images
+org.kde.haruna	Lecteur vidéo	Video Player	Regarder un film
+org.kde.kcalc	Calculatrice	Calculator	Calculer
+org.kde.ark	Archives ZIP	ZIP Archives	Ouvrir et créer des fichiers ZIP, 7z, RAR
+org.kde.kwrite	Bloc-notes	Notepad	Écrire un texte simple
+org.kde.kate	Éditeur de texte	Text Editor	Écrire du texte ou du code
+org.kde.konsole	Terminal	Terminal	Taper des commandes
+org.remmina.Remmina	Bureau à distance	Remote Desktop	Se connecter à un autre PC
+org.gnome.DejaDup	Sauvegardes	Backups	Garder une copie de ses fichiers

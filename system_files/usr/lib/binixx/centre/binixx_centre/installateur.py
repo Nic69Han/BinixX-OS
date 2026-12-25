@@ -65,7 +65,7 @@ class Fenetre(QWidget):
 
         boutons = QHBoxLayout()
         boutons.addStretch(1)
-        self.discover = QPushButton("Essayer avec Discover")
+        self.discover = QPushButton("Essayer avec la Boutique")
         self.discover.setObjectName("secondaire")
         self.reessayer = QPushButton("Réessayer")
         self.ouvrir = QPushButton("Ouvrir")
