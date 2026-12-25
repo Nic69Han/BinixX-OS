@@ -89,6 +89,7 @@ French documentation:
 - [Living wallpaper (Horizon)](docs/horizon.md)
 - [Expanding bar (trial)](docs/barre-vivante.md)
 - [Clear application names](docs/noms-clairs.md)
+- [Any website as an app](docs/sites-en-applications.md)
 - [Boot experience](docs/demarrage.md)
 - [NVIDIA graphics](docs/nvidia.md)
 - [Security](docs/securite.md)
