@@ -1,0 +1,10 @@
+#!/usr/bin/python3
+"""Noms clairs des applications Flatpak dans le menu Démarrer (docs/noms-clairs.md), lancé par binixx-plaques.service."""
+
+import sys
+
+sys.path.insert(0, "/usr/lib/binixx/centre")
+
+from binixx_centre.noms import main_session  # noqa: E402
+
+sys.exit(main_session())

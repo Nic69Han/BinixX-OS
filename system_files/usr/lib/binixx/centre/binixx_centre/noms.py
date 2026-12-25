@@ -1,15 +1,23 @@
 """Noms clairs des applications fournies : « Fichiers » plutôt que Dolphin, « Lecteur PDF » plutôt qu'Okular. Aucune dépendance à Qt.
 
-Une seule liste (noms.tsv), deux usages :
+Une seule liste (noms.tsv), trois usages :
  - à la construction, renommer() change les lanceurs de l'image (menu Démarrer, barre des tâches) : `python3 -m binixx_centre.noms DOSSIER` ;
- - à l'usage, recherche.py l'applique aussi aux Flatpak, dont les lanceurs ne nous appartiennent pas (barre, Windows + S).
+ - dans la session, accorder_session() pose une copie renommée des lanceurs Flatpak dans ~/.local/share/applications, que KDE lit avant
+   ceux de Flathub (menu Démarrer) : `binixx-noms`, lancé avec les icônes à l'ouverture de session et à chaque installation ;
+ - à l'usage, recherche.py l'applique aussi à l'affichage (barre, Windows + S), sans attendre la copie.
 Le vrai nom devient un mot-clé : « dolphin » trouve toujours « Fichiers ». Voir docs/noms-clairs.md.
 """
 
+import glob
+import hashlib
 import os
 import sys
 
 NOMS = "/usr/share/binixx/noms/noms.tsv"
+IMAGE = "/usr/share/applications"
+FLATPAK = ("~/.local/share/flatpak/exports/share/applications", "/var/lib/flatpak/exports/share/applications")
+SESSION = "~/.local/share/applications"
+MARQUE = "X-BinixX-Nom="
 
 
 def lire(chemin=None):
@@ -63,6 +71,69 @@ def appliquer(lanceur, noms, lang="fr"):
     nom = francais if lang == "fr" else anglais
     mots = lanceur["mots"] + ([lanceur["nom"]] if lanceur["nom"] != nom and lanceur["nom"] not in lanceur["mots"] else [])
     return {**lanceur, "nom": nom, "generique": usage if lang == "fr" else lanceur["generique"], "mots": mots}
+
+
+def _empreinte(texte):
+    return hashlib.sha256(texte.encode("utf-8")).hexdigest()[:16]
+
+
+def _marquer(texte):
+    """Signe la copie : on reconnaît la nôtre, et on voit si l'utilisateur l'a modifiée depuis (éditeur de menus)."""
+    return texte.replace("[Desktop Entry]\n", f"[Desktop Entry]\n{MARQUE}{_empreinte(texte)}\n", 1)
+
+
+def _a_nous(chemin):
+    """Vrai si ce lanceur est notre copie, intacte. Tout autre fichier appartient à l'utilisateur."""
+    if os.path.islink(chemin):
+        return False
+    try:
+        with open(chemin, encoding="utf-8") as fichier:
+            texte = fichier.read()
+    except (OSError, UnicodeDecodeError):
+        return False
+    marques = [x for x in texte.splitlines() if x.startswith(MARQUE)]
+    return len(marques) == 1 and marques[0] == MARQUE + _empreinte(texte.replace(marques[0] + "\n", "", 1))
+
+
+def accorder_session(cible=SESSION, sources=FLATPAK, image=IMAGE):
+    """Une copie renommée par Flatpak de la liste, à jour ; retire celles des applications désinstallées. (écrites, retirées)."""
+    cible = os.path.expanduser(cible)
+    ecrites, retirees, voulues = [], [], set()
+    for ident, (francais, anglais, usage) in lire().items():
+        fichier = ident + ".desktop"
+        source = next((x for x in (os.path.join(os.path.expanduser(d), fichier) for d in sources) if os.path.isfile(x)), None)
+        if source is None or os.path.exists(os.path.join(image, fichier)):
+            continue
+        voulues.add(fichier)
+        copie = os.path.join(cible, fichier)
+        if os.path.lexists(copie) and not _a_nous(copie):
+            continue
+        try:
+            with open(source, encoding="utf-8") as flux:
+                texte = _marquer(renommer(flux.read(), francais, anglais, usage))
+        except (OSError, ValueError):  # illisible ou sans [Desktop Entry] : l'application garde son nom d'origine
+            continue
+        if os.path.exists(copie):
+            with open(copie, encoding="utf-8") as flux:
+                if flux.read() == texte:
+                    continue
+        os.makedirs(cible, exist_ok=True)
+        provisoire = f"{copie}.{os.getpid()}"
+        with open(provisoire, "w", encoding="utf-8") as flux:
+            flux.write(texte)
+        os.replace(provisoire, copie)
+        ecrites.append(ident)
+    for copie in glob.glob(os.path.join(cible, "*.desktop")):
+        if os.path.basename(copie) not in voulues and _a_nous(copie):
+            os.remove(copie)
+            retirees.append(os.path.basename(copie)[:-len(".desktop")])
+    return ecrites, retirees
+
+
+def main_session(sortie=print):
+    ecrites, retirees = accorder_session()
+    sortie(f"Noms clairs : {len(ecrites)} lanceurs renommés, {len(retirees)} retirés")
+    return 0
 
 
 def main(dossier, sortie=print):

@@ -87,6 +87,69 @@ class Renommer(unittest.TestCase):
             self.assertEqual((lanceur["nom"], "Dolphin" in lanceur["mots"]), ("Fichiers", True))
 
 
+class Session(unittest.TestCase):
+    OKULAR = "[Desktop Entry]\nType=Application\nName=Okular\nExec=/usr/bin/flatpak run org.kde.okular %U\n"
+
+    def setUp(self):
+        dossier = tempfile.TemporaryDirectory()
+        self.addCleanup(dossier.cleanup)
+        self.session, self.flatpak, self.image = (os.path.join(dossier.name, x) for x in ("session", "flatpak", "image"))
+        os.mkdir(self.flatpak)
+        os.mkdir(self.image)
+        liste = mock.patch.dict(os.environ, {"BINIXX_NOMS": LISTE})
+        liste.start()
+        self.addCleanup(liste.stop)
+        self.source = os.path.join(self.flatpak, "org.kde.okular.desktop")
+        self.copie = os.path.join(self.session, "org.kde.okular.desktop")
+        self.ecrire(self.source, self.OKULAR)
+
+    def ecrire(self, chemin, texte):
+        os.makedirs(os.path.dirname(chemin), exist_ok=True)
+        with open(chemin, "w", encoding="utf-8") as fichier:
+            fichier.write(texte)
+
+    def lire(self, chemin):
+        with open(chemin, encoding="utf-8") as fichier:
+            return fichier.read()
+
+    def accorder(self):
+        return noms.accorder_session(self.session, (self.flatpak,), self.image)
+
+    def test_copie_mise_a_jour_et_retrait(self):
+        self.assertEqual(self.accorder(), (["org.kde.okular"], []))
+        self.assertEqual(recherche.lire_lanceur(self.copie)["nom"], "Lecteur PDF")
+        self.assertIn("Exec=/usr/bin/flatpak run org.kde.okular %U", self.lire(self.copie))
+        self.assertEqual(self.lire(self.source), self.OKULAR)
+        self.assertEqual(self.accorder(), ([], []))
+        self.assertEqual(os.listdir(self.session), ["org.kde.okular.desktop"])
+        self.ecrire(self.source, self.OKULAR.replace("%U", "--neuf %U"))
+        self.assertEqual(self.accorder(), (["org.kde.okular"], []))
+        self.assertIn("--neuf", self.lire(self.copie))
+        os.remove(self.source)
+        self.assertEqual(self.accorder(), ([], ["org.kde.okular"]))
+        self.assertEqual(os.listdir(self.session), [])
+
+    def test_ce_que_l_utilisateur_a_fait_reste(self):
+        self.ecrire(self.copie, self.OKULAR.replace("Okular", "Mes PDF"))
+        self.assertEqual(self.accorder(), ([], []))
+        self.assertIn("Mes PDF", self.lire(self.copie))
+        os.remove(self.copie)
+        self.accorder()
+        modifie = self.lire(self.copie).replace("Lecteur PDF", "Mes PDF")
+        self.ecrire(self.copie, modifie)
+        self.assertEqual(self.accorder(), ([], []))
+        os.remove(self.source)
+        self.assertEqual(self.accorder(), ([], []))
+        self.assertEqual(self.lire(self.copie), modifie)
+
+    def test_deja_dans_l_image_ou_illisible(self):
+        self.ecrire(self.source, "rien")
+        self.assertEqual(self.accorder(), ([], []))
+        self.ecrire(self.source, self.OKULAR)
+        self.ecrire(os.path.join(self.image, "org.kde.okular.desktop"), self.OKULAR)
+        self.assertEqual(self.accorder(), ([], []))
+
+
 class Recherche(unittest.TestCase):
     def test_un_flatpak_non_renomme_l_est_a_l_affichage(self):
         with tempfile.TemporaryDirectory() as dossier, mock.patch.dict(os.environ, {"BINIXX_NOMS": LISTE}):
