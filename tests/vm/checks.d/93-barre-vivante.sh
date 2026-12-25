@@ -56,6 +56,36 @@ print("            info :", ", ".join(x["titre"] for x in d["favoris"]))' "${out
 }
 register_check barre-essai check_vivante_essai
 
+# Une demande avec ses mots (docs/barre-ia.md) : run-vm-test.sh a tapé « texte plus gros » et ouvert la question
+check_demande_avant() {
+    section "Demander à la barre : rien n'est fait avant le oui"
+    local faits="${TEST_HOME}/.local/state/binixx/demandes.json"
+    if [[ ! -e "${faits}" ]]; then pass "la question est posée, rien n'est encore fait"; else fail "déjà fait : $(cat "${faits}")"; fi
+}
+register_check barre-demande-avant check_demande_avant
+
+check_demande_apres() {
+    section "Demander à la barre : fait, puis annulé"
+    local out faits="${TEST_HOME}/.local/state/binixx/demandes.json"
+    if grep -q '"texte", 100' "${faits}" 2>/dev/null; then pass "« texte plus gros » : c'est fait et noté"; else fail "journal : $(cat "${faits}" 2>&1)"; fi
+    out="$(vivante_session "${VIVANTE}" annuler 2>&1)"
+    if grep -q '"reussi": true' <<<"${out}"; then pass "annulé : ${out}"; else fail "annuler : ${out:0:400}"; fi
+    out="$(vivante_session "${VIVANTE}" preparer texte_normal 2>&1)"
+    if grep -q "déjà" <<<"${out}"; then pass "le texte est revenu à sa taille"; else fail "après l'annulation : ${out:0:400}"; fi
+    # Chaque diagnostic répond, sans rien changer
+    local nom
+    for nom in son_panne internet_panne imprimante_panne lent luminosite_monter bluetooth_oui silence texte_grand sombre; do
+        out="$(vivante_session "${VIVANTE}" preparer "${nom}" 2>&1)"
+        if grep -q '"genre": "carte"' <<<"${out}"; then pass "${nom} : $(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["phrase"])' "${out}")"; else fail "${nom} : ${out:0:400}"; fi
+    done
+    for nom in silence silence_fin; do
+        out="$(vivante_session "${VIVANTE}" faire "${nom}" 2>&1)"
+        if grep -q '"reussi": true' <<<"${out}"; then pass "${nom} : fait"; else fail "${nom} : ${out:0:400}"; fi
+    done
+    if grep -q '^Until=' "${TEST_HOME}/.config/plasmanotifyrc" 2>/dev/null; then fail "notifications encore coupées"; else pass "les notifications sont de retour"; fi
+}
+register_check barre-demande-apres check_demande_apres
+
 check_vivante_retour() {
     section "Barre qui s'agrandit : retour au menu habituel"
     local out ordre erreurs

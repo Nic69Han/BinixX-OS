@@ -20,7 +20,7 @@ import re
 import urllib.parse
 import xml.etree.ElementTree as ET
 
-from . import barre, icones, launch, recherche, theme
+from . import barre, comprendre, demandes, icones, launch, recherche, theme
 
 COMPOSANT = "org.binixx.barre"
 MENU = "org.kde.plasma.kickoff"
@@ -89,6 +89,7 @@ def image_de(nom, couleurs=theme.ACCENTS["bleu-fonce"]):
     return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
 
 
+AUBE = ("#F0803C", "#FFB27A")       # la couleur de ce que BinixX propose de lui-même
 COULEURS = {"Réglages": theme.ACCENTS["indigo"], "Logiciels Windows": theme.ACCENTS["bleu-fonce"]}
 
 
@@ -101,9 +102,24 @@ def _groupes(groupes):
     return [{"titre": categorie, "elements": [_element(r) for r in liste]} for categorie, liste in groupes]
 
 
+def propositions(texte, trouve):
+    """Ce que BinixX OS propose de faire pour `texte` (docs/barre-ia.md). Un seul mot est d'abord une recherche : on ne propose que si elle
+    ne donne rien."""
+    if len(texte.strip()) < 4 or (trouve and len(texte.split()) < 2) or not demandes.lire_journal()["actif"]:
+        return []
+    connues = [(nom, demandes.DEMANDES[nom]) for nom in comprendre.actions_pour(texte) if nom in demandes.DEMANDES]
+    return [{"titre": d.titre, "precision": d.precision, "icone": image_de(":" + d.icone, AUBE),
+             "action": ["demande", nom, "direct" if d.direct else "question"]} for nom, d in connues]
+
+
 def chercher(texte, index=None):
-    """Les groupes de résultats pour `texte` ; un calcul passe devant."""
-    groupes = _groupes((index or recherche.Index()).chercher(texte, 4))
+    """Les groupes de résultats pour `texte` ; un calcul passe devant, puis ce que BinixX OS propose de faire, sauf si la recherche a
+    trouvé quelque chose qui porte ce nom."""
+    trouves = (index or recherche.Index()).chercher(texte, 4)
+    groupes = _groupes(trouves)
+    proposees = propositions(texte, bool(trouves)) if calcul(texte) is None else []
+    if proposees:
+        groupes.insert(1 if trouves and trouves[0][1][0].score >= 70 else 0, {"titre": "BinixX propose", "elements": proposees})
     resultat = calcul(texte)
     if resultat is not None:
         groupes.insert(0, {"titre": "Calcul", "elements": [{
@@ -261,6 +277,9 @@ def main(argv=None, sortie=print, run=launch.run):
         sous.add_parser(nom, help=aide)
     for nom, aide in (("chercher", "résultats en JSON"), ("fichiers", "fichiers en JSON"), ("ouvrir", "ouvrir un résultat")):
         sous.add_parser(nom, help=aide).add_argument("hex", type=de_hex, help="texte en hexadécimal (UTF-8)")
+    for nom, aide in (("preparer", "dire ce qu'une demande va changer, en JSON"), ("faire", "faire ce qui est demandé")):
+        sous.add_parser(nom, help=aide).add_argument("demande", choices=sorted(demandes.DEMANDES))
+    sous.add_parser("annuler", help="remettre comme avant la dernière chose demandée")
     sous.add_parser("session", help="verrouiller, redémarrer ou éteindre").add_argument("geste", choices=sorted(SESSION))
     args = parser.parse_args(argv)
     if args.action in ("oui", "non"):
@@ -278,6 +297,15 @@ def main(argv=None, sortie=print, run=launch.run):
         groupes = chercher(args.hex) if args.action == "chercher" else chercher_fichiers(args.hex, run)
         sortie(json.dumps({"genre": args.action, "texte": args.hex, "groupes": groupes}))
         return 0
+    if args.action == "preparer":
+        prete = demandes.preparer(args.demande, run)
+        sortie(json.dumps({"genre": "carte", "demande": args.demande, "titre": demandes.DEMANDES[args.demande].titre,
+                           **{cle: prete[cle] for cle in ("phrase", "detail", "bouton")}}))
+        return 0
+    if args.action in ("faire", "annuler"):
+        fait = demandes.faire(args.demande, run) if args.action == "faire" else demandes.annuler(run)
+        sortie(json.dumps({"genre": "fait", **fait}))
+        return 0      # l'échec est dit dans la réponse
     if args.action == "ouvrir":
         try:
             return 0 if ouvrir(json.loads(args.hex)) else 1

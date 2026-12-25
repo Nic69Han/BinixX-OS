@@ -20,10 +20,10 @@ BARRE = os.path.abspath(os.path.join(RACINE, "system_files/usr/share/plasma/plas
 UI = os.path.join(BARRE, "contents/ui")
 
 try:
-    from PySide6.QtCore import QMetaObject, QPoint, QRectF, Qt, QUrl
+    from PySide6.QtCore import Q_ARG, QMetaObject, QPoint, QPointF, QRectF, Qt, QUrl
     from PySide6.QtGui import QColor, QGuiApplication
     from PySide6.QtQml import QQmlComponent, QQmlEngine
-    from PySide6.QtQuick import QQuickView
+    from PySide6.QtQuick import QQuickItem, QQuickView
     from PySide6.QtTest import QTest
     AVEC_QT = True
 except ImportError:
@@ -62,7 +62,7 @@ class Paquet(unittest.TestCase):
         textes = ["word", "$(rm -rf ~)", "`id`; reboot", "a'b\"c", "été 🎄", "x\ny", "", "\ud83c"]
         script = lire(UI, "commandes.js") + """
 ;const t = JSON.parse(require("fs").readFileSync(0, "utf8"));
-console.log(JSON.stringify({c: t.map(chercher), o: ouvrir(["lanceur", "/a b;c.desktop"]), s: [session("eteindre"), session("x; y")]}));"""
+console.log(JSON.stringify({c: t.map(chercher), o: ouvrir(["lanceur", "/a b;c.desktop"]), s: [session("eteindre"), session("x; y"), demande("faire", "son_baisser"), demande("faire", "a; b")]}));"""
         sortie = subprocess.run(["node", "-e", script], input=json.dumps(textes), capture_output=True, text=True, check=True).stdout
         reponse = json.loads(sortie)
         for texte, commande in zip(textes, reponse["c"]):
@@ -70,7 +70,8 @@ console.log(JSON.stringify({c: t.map(chercher), o: ouvrir(["lanceur", "/a b;c.de
             if texte != "\ud83c":
                 self.assertEqual(bytes.fromhex(commande.split(" ")[2]).decode(), texte)
         self.assertEqual(json.loads(bytes.fromhex(reponse["o"].split(" ")[2])), ["lanceur", "/a b;c.desktop"])
-        self.assertEqual(reponse["s"], ["/usr/libexec/binixx/binixx-barre-vivante session eteindre", ""])
+        self.assertEqual(reponse["s"], ["/usr/libexec/binixx/binixx-barre-vivante session eteindre", "",
+                                        "/usr/libexec/binixx/binixx-barre-vivante faire son_baisser", ""])
 
 
 @unittest.skipUnless(AVEC_QT, "PySide6 absent")
@@ -211,6 +212,90 @@ class Panneau(unittest.TestCase):
         self.assertGreater(zone.property("contentY"), 0)
         self.touche(*[Qt.Key_Up] * 8)
         self.assertEqual(zone.property("contentY"), 0)
+
+    # --- demander avec ses mots (docs/barre-ia.md)
+    def demander(self, *mode):
+        """Tape une demande, choisit la proposition ; rend les signaux reçus."""
+        recus = {"preparer": [], "faire": [], "annuler": []}
+        self.p.preparation.connect(recus["preparer"].append)
+        self.p.execution.connect(recus["faire"].append)
+        self.p.annulation.connect(lambda: recus["annuler"].append(True))
+        self.taper("trop fort")
+        self.repondre({"titre": "BinixX propose", "elements": [element("Baisser le son", "demande", "son_baisser", *(mode or ("question",)))]})
+        self.touche(Qt.Key_Return)
+        return recus
+
+    def appeler(self, fonction, reponse):
+        moteur = self.vue.engine()
+        self.assertTrue(QMetaObject.invokeMethod(self.p, fonction, Q_ARG("QVariant", moteur.toScriptValue(reponse))))
+        QTest.qWait(20)
+
+    def carte(self):
+        valeur = self.p.property("carte")
+        return valeur.toVariant() if hasattr(valeur, "toVariant") else valeur
+
+    def bouton(self, nom):
+        objet = self.p.findChild(QQuickItem, nom)
+        centre = objet.mapToScene(QPointF(objet.width() / 2, objet.height() / 2)).toPoint()
+        QTest.mouseClick(self.vue, Qt.LeftButton, Qt.NoModifier, centre)
+
+    QUESTION = {"demande": "son_baisser", "titre": "Baisser le son", "phrase": "Passer le son de 60 % à 40 % ?", "detail": "", "bouton": "Baisser le son"}
+
+    def test_rien_n_est_fait_avant_le_oui(self):
+        recus = self.demander()
+        self.assertEqual((recus["preparer"], recus["faire"], self.choisis), (["son_baisser"], [], []))
+        self.assertTrue(self.p.property("ouvert"))
+        self.touche(Qt.Key_Return)                  # Entrée pendant « Je regarde… » ne vaut pas accord
+        self.assertEqual(recus["faire"], [])
+        self.appeler("montrerPreparation", self.QUESTION)
+        self.assertEqual(self.carte()["phrase"], "Passer le son de 60 % à 40 % ?")
+        self.assertEqual(recus["faire"], [])
+        self.touche(Qt.Key_Return)
+        self.assertEqual(recus["faire"], ["son_baisser"])
+        self.touche(Qt.Key_Return)                  # une deuxième pression ne le fait pas deux fois
+        self.assertEqual(recus["faire"], ["son_baisser"])
+
+    def test_fait_puis_annule_a_la_souris(self):
+        recus = self.demander()
+        self.appeler("montrerPreparation", self.QUESTION)
+        self.bouton("principal")
+        self.assertEqual(recus["faire"], ["son_baisser"])
+        self.appeler("montrerResultat", {"reussi": True, "message": "Le son est à 40 %.", "annulable": True})
+        self.assertEqual((self.carte()["phrase"], self.carte()["bouton"]), ("Le son est à 40 %.", "Annuler"))
+        self.bouton("principal")
+        self.assertEqual(recus["annuler"], [True])
+        self.appeler("montrerResultat", {"reussi": True, "message": "C'est comme avant.", "annulable": False})
+        self.bouton("secondaire")
+        self.assertFalse(self.p.property("ouvert"))
+
+    def test_entree_apres_coup_ferme_sans_annuler(self):
+        recus = self.demander()
+        self.appeler("montrerPreparation", self.QUESTION)
+        self.touche(Qt.Key_Return)
+        self.appeler("montrerResultat", {"reussi": True, "message": "Fait.", "annulable": True})
+        self.touche(Qt.Key_Return)
+        self.assertEqual((recus["annuler"], self.p.property("ouvert")), ([], False))
+
+    def test_dire_non(self):
+        for geste in ("touche", "souris", "texte"):
+            with self.subTest(geste=geste):
+                recus = self.demander()
+                self.appeler("montrerPreparation", self.QUESTION)
+                {"touche": lambda: self.touche(Qt.Key_Escape), "souris": lambda: self.bouton("secondaire"), "texte": lambda: self.taper("x")}[geste]()
+                self.assertIsNone(self.carte())
+                self.assertEqual((recus["faire"], self.p.property("ouvert")), ([], True))
+                self.appeler("montrerPreparation", self.QUESTION)       # une réponse en retard ne rouvre rien
+                self.assertIsNone(self.carte())
+                QMetaObject.invokeMethod(self.p, "ouvrir")
+
+    def test_rien_a_faire_ou_direct(self):
+        recus = self.demander()
+        self.appeler("montrerPreparation", {**self.QUESTION, "phrase": "Le son est déjà au minimum.", "bouton": ""})
+        self.touche(Qt.Key_Return)
+        self.assertEqual((recus["faire"], self.carte(), self.p.property("ouvert")), ([], None, True))
+        QMetaObject.invokeMethod(self.p, "ouvrir")
+        recus = self.demander("direct")
+        self.assertEqual((recus["faire"], self.p.property("ouvert")), (["son_baisser"], False))
 
     def test_elle_se_rouvre_vide(self):
         self.taper("word")

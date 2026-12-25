@@ -87,7 +87,7 @@ French documentation:
 - [Glass lock and login screens](docs/verre-connexion.md)
 - [Unified applications (GTK apps, Firefox)](docs/applications-unifiees.md)
 - [Living wallpaper (Horizon)](docs/horizon.md)
-- [Expanding bar (trial)](docs/barre-vivante.md)
+- [Expanding bar (trial)](docs/barre-vivante.md), and [asking it in your own words](docs/barre-ia.md)
 - [Any website as an app](docs/sites-en-applications.md)
 - [Boot experience](docs/demarrage.md)
 - [NVIDIA graphics](docs/nvidia.md)

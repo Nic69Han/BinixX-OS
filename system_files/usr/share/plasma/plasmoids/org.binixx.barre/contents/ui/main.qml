@@ -16,7 +16,7 @@ PlasmoidItem {
 
     preferredRepresentation: fullRepresentation
     toolTipMainText: "Démarrer"
-    toolTipSubText: "Applications, fichiers, recherche et calcul"
+    toolTipSubText: "Demander, chercher, ouvrir"
     Plasmoid.icon: "binixx"
 
     Component.onCompleted: {
@@ -65,11 +65,17 @@ PlasmoidItem {
                 if (commande === Commandes.chercher(panneau.texte)) {
                     panneau.groupes = [];
                     panneau.enRecherche = false;
+                } else if (panneau.carte) {
+                    panneau.montrerResultat({echec: true, reussi: false, message: "Cela n'a pas marché, rien n'a changé.", annulable: false});
                 }
                 return;
             }
             if (donnees.genre === "accueil") {
                 panneau.donnees = donnees;
+            } else if (donnees.genre === "carte") {
+                panneau.montrerPreparation(donnees);
+            } else if (donnees.genre === "fait") {
+                panneau.montrerResultat(donnees);
             } else if (donnees.texte === panneau.texte) {       // sinon, le texte a changé entre-temps
                 if (donnees.genre === "chercher") {
                     panneau.groupes = donnees.groupes;
@@ -84,7 +90,7 @@ PlasmoidItem {
 
     Timer {
         id: frappe
-        interval: 110
+        interval: panneau.texte.trim().indexOf(" ") > 0 ? 260 : 110     // une phrase : on attend une petite pause
         onTriggered: if (panneau.cherche) racine.executer(Commandes.chercher(panneau.texte))
     }
 
@@ -167,6 +173,9 @@ PlasmoidItem {
 
             onDemande: frappe.restart()
             onChoisi: action => racine.executer(Commandes.ouvrir(action))
+            onPreparation: nom => racine.executer(Commandes.demande("preparer", nom))
+            onExecution: nom => racine.executer(Commandes.demande("faire", nom))
+            onAnnulation: racine.executer(Commandes.annuler())
             onSession: geste => racine.executer(Commandes.session(geste))
             onFerme: repos.restart()
         }
