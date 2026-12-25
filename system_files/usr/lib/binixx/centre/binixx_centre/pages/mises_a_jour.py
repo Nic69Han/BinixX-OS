@@ -86,8 +86,8 @@ class Page(QWidget):
         page.addWidget(widgets.section("Applications", ACCENT))
         page.addWidget(widgets.carte(
             "Mises à jour des applications",
-            "Les applications (navigateur, bureautique, jeux…) se mettent à jour séparément, chaque jour. Discover "
-            "montre celles qui attendent.", "Ouvrir Discover", lambda: launch.open_discover_mode("update"),
+            "Les applications (navigateur, bureautique, jeux…) se mettent à jour séparément, chaque jour. La Boutique "
+            "montre celles qui attendent.", "Ouvrir la Boutique", lambda: launch.open_discover_mode("update"),
             icone="download", couleurs=ACCENT))
         page.addStretch(1)
         widgets.remplir(self, contenu)

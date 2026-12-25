@@ -13,7 +13,7 @@ import os
 import re
 from dataclasses import dataclass
 
-from . import catalogue, launch, parametres
+from . import catalogue, launch, noms as noms_clairs, parametres
 
 DOSSIERS_LANCEURS = (
     "/usr/share/applications", "/usr/local/share/applications", "~/.local/share/applications",
@@ -130,6 +130,7 @@ def lanceurs(dossiers=None, lang=None):
         env = os.environ.get("BINIXX_LANCEURS")
         dossiers = env.split(os.pathsep) if env else DOSSIERS_LANCEURS
     lang = lang or langue()
+    clairs = noms_clairs.lire()
     vus, trouves = set(), []
     for dossier in dossiers:
         dossier = os.path.expanduser(dossier)
@@ -143,7 +144,7 @@ def lanceurs(dossiers=None, lang=None):
             vus.add(fichier)
             lanceur = lire_lanceur(os.path.join(dossier, fichier), lang)
             if lanceur:
-                trouves.append(lanceur)
+                trouves.append(noms_clairs.appliquer(lanceur, clairs, lang))
     return trouves
 
 
