@@ -8,6 +8,7 @@ en caractères que l'on lit dans le journal.
     ecran_demarrage.py resume FICHIER.ppm
     ecran_demarrage.py surveiller SOCKET_QMP FICHIER_LOG FICHIER_ARRET [DUREE_MAX_SECONDES]
     ecran_demarrage.py verifier FICHIER_LOG.csv [--sans-connexion]
+    ecran_demarrage.py difference AVANT.ppm APRES.ppm
 
 « surveiller » prend une capture par seconde (QMP, format PPM) jusqu'à ce que FICHIER_ARRET existe ou que la durée soit écoulée,
 et écrit une ligne de journal quand l'écran change de nature (avec la vignette), plus un fichier FICHIER_LOG.csv à une ligne par
@@ -132,6 +133,20 @@ def classer(mesures):
     if mesures["luminance"] >= 12:
         return SOMBRE
     return AUTRE
+
+
+def difference(avant, apres, pas=3, ecart=12):
+    """La part de l'écran (en %, arrondie vers le bas) qui a visiblement changé entre deux captures PPM."""
+    (largeur, hauteur, a), (l2, h2, b) = lire_ppm(avant), lire_ppm(apres)
+    if (largeur, hauteur) != (l2, h2):
+        raise ValueError("captures de tailles différentes")
+    total = changes = 0
+    for y in range(0, hauteur, pas):
+        for x in range(0, largeur, pas):
+            i = (y * largeur + x) * 3
+            total += 1
+            changes += max(abs(a[i + c] - b[i + c]) for c in range(3)) > ecart
+    return 100 * changes // total
 
 
 def vignette(largeur, hauteur, pixels):
@@ -327,6 +342,10 @@ def main(argv):
         with open(argv[2], "rb") as image:
             largeur, hauteur, pixels, mesures, nature = examiner(image.read())
         print("\n".join(decrire(largeur, hauteur, pixels, mesures, nature, avec_vignette=True)))
+        return 0
+    if len(argv) >= 4 and argv[1] == "difference":
+        with open(argv[2], "rb") as avant, open(argv[3], "rb") as apres:
+            print(difference(avant.read(), apres.read()))
         return 0
     if len(argv) >= 5 and argv[1] == "surveiller":
         surveiller(argv[2], argv[3], argv[4], int(argv[5]) if len(argv) > 5 else 1800)

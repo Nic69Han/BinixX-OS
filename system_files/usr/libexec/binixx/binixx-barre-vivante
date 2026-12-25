@@ -1,0 +1,10 @@
+#!/usr/bin/python3
+"""La barre qui s'agrandit (à l'essai) : binixx-barre-vivante oui | non | etat ; le reste sert au composant de Plasma."""
+
+import sys
+
+sys.path.insert(0, "/usr/lib/binixx/centre")
+
+from binixx_centre.barre_vivante import main  # noqa: E402
+
+sys.exit(main())

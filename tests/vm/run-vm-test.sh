@@ -399,6 +399,53 @@ explorateur_etape() {
     [[ ${explorateur_status} -eq 0 ]] || die "explorateur de fichiers (voir « Explorateur BinixX » plus haut)"
 }
 
+### Barre qui s'agrandit : ouverte par la touche Windows, un mot tapé, puis retour au menu Démarrer ---------------------------------
+
+# La phase « barre-essai » (tests/vm/checks.d/93-barre-vivante.sh) met la barre à l'essai. La touche Windows doit l'ouvrir, et un mot
+# tapé doit changer ce qu'elle montre : on le voit à l'écran (barre-ouverte.png, barre-recherche.png), et on le mesure, car rien dans la
+# session ne dit si elle s'est dessinée. « excel » : ses lettres sont aux mêmes places sur un clavier français ou américain. « barre-retour »
+# remet le menu habituel, photographié à son tour (barre-menu-habituel.png).
+touche() { qmp send-key "{\"keys\": [{\"type\": \"qcode\", \"data\": \"$1\"}]}"; }
+
+ecran_a_change() { # ecran_a_change <avant.ppm> <après.ppm> <part minimale, en %> <description>
+    local part
+    part="$(python3 "${TEST_DIR}/ecran_demarrage.py" difference "$1" "$2")" || { echo "  ÉCHEC     $4 : captures illisibles"; return 1; }
+    if [[ ${part} -ge $3 ]]; then echo "  ok        $4 (${part} % de l'écran a changé)"; else echo "  ÉCHEC     $4 : ${part} % de l'écran a changé, $3 % attendus"; return 1; fi
+}
+
+barre_etape() {
+    log "Barre qui s'agrandit (à l'essai)"
+    local barre_status=0 lettre
+    guest_checks barre-essai || barre_status=$?
+    qmp screendump "{\"filename\": \"${WORK}/barre-0.ppm\"}" || barre_status=1
+    touche meta_l || barre_status=1
+    sleep 5
+    screenshot barre-ouverte
+    qmp screendump "{\"filename\": \"${WORK}/barre-1.ppm\"}" || barre_status=1
+    ecran_a_change "${WORK}/barre-0.ppm" "${WORK}/barre-1.ppm" 8 "la touche Windows ouvre la barre" || barre_status=1
+    for lettre in e x c e l; do
+        touche "${lettre}" || barre_status=1
+        sleep 0.3
+    done
+    sleep 5
+    screenshot barre-recherche
+    qmp screendump "{\"filename\": \"${WORK}/barre-2.ppm\"}" || barre_status=1
+    ecran_a_change "${WORK}/barre-1.ppm" "${WORK}/barre-2.ppm" 4 "un mot tapé montre des résultats" || barre_status=1
+    touche esc || true      # efface le mot
+    sleep 1
+    touche esc || true      # referme la barre
+    sleep 2
+    qmp screendump "{\"filename\": \"${WORK}/barre-3.ppm\"}" || barre_status=1
+    ecran_a_change "${WORK}/barre-1.ppm" "${WORK}/barre-3.ppm" 8 "Échap referme la barre" || barre_status=1
+    guest_checks barre-retour || barre_status=$?
+    touche meta_l || true
+    sleep 5
+    screenshot barre-menu-habituel
+    touche esc || true
+    sleep 2
+    [[ ${barre_status} -eq 0 ]] || die "barre qui s'agrandit (voir « Barre qui s'agrandit » plus haut)"
+}
+
 ### Écran de verrouillage en verre : verrouillé, puis le mot de passe affiché, puis déverrouillé -------------------------------------
 
 # Verrouillage par logind (comme Windows + L) : la capture « verrouillage » montre l'heure sur le fond d'écran ; une touche fait
@@ -461,6 +508,7 @@ if [[ ${RUN_UPDATE} -ne 1 ]]; then
     verrouillage_etape
     applications_etape
     theme_etape
+    barre_etape
 fi
 
 ### 4. Mise à jour puis retour arrière ----------------------------------------------
@@ -487,6 +535,7 @@ EOF
     verrouillage_etape
     applications_etape
     theme_etape
+    barre_etape
 
     log "Retour arrière vers la version précédente"
     ssh_vm sudo bootc rollback </dev/null 2>&1 | tee "${LOGS}/bootc-rollback.log" ||

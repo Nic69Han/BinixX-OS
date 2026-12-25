@@ -13,7 +13,7 @@ RACINE = os.environ.get("BINIXX_CENTRE", os.path.join(ICI, "../../../system_file
 CAPTURES = os.environ.get("BINIXX_CAPTURES")
 sys.path.insert(0, RACINE)
 
-from binixx_centre import barre  # noqa: E402
+from binixx_centre import barre, barre_vivante  # noqa: E402
 
 try:
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -240,6 +240,16 @@ class PageDuCentre(unittest.TestCase):
         self.ordre = (True, "")     # ce que répond l'envoi de l'ordre
         barre.position_actuelle = lambda *a, **k: self.position
         barre.envoyer = lambda position, *a, **k: self.demandes.append(position) or self.ordre
+        # la barre qui s'agrandit (à l'essai) : ce que Plasma a en place, et ce que l'échange répond
+        anciens = (barre_vivante.etat, barre_vivante.activer)
+        self.addCleanup(lambda: (setattr(barre_vivante, "etat", anciens[0]), setattr(barre_vivante, "activer", anciens[1])))
+        self.vivante = False
+        barre_vivante.etat = lambda *a, **k: self.vivante
+
+        def activer(oui, *a, **k):
+            self.vivante = oui
+            return True, "C'est fait"
+        barre_vivante.activer = activer
         self.pages = []
         self.centre = type("Centre", (), {"show_page": lambda s, cle: self.pages.append(cle)})()
 
@@ -257,6 +267,24 @@ class PageDuCentre(unittest.TestCase):
         self.assertFalse(self.module.MENU)
         self.assertEqual(self.module.PARENT, "parametres")
         self.assertEqual(self.module.KEY, "barre")
+
+    def test_essayer_la_barre_qui_s_agrandit_puis_revenir(self):
+        page = self.ouvrir()
+        bouton = page.vivante.bouton
+        self.assertEqual(bouton.text(), "Essayer")
+        bouton.click()
+        self.assertTrue(self.vivante)
+        self.assertEqual((bouton.text(), page.etat_essai.text()), ("Revenir au menu habituel", "C'est fait"))
+        bouton.click()
+        self.assertFalse(self.vivante)
+        self.assertEqual(bouton.text(), "Essayer")
+        page.close()
+
+    def test_hors_session_l_essai_est_desactive(self):
+        self.vivante = None
+        page = self.ouvrir()
+        self.assertFalse(page.vivante.bouton.isEnabled())
+        page.close()
 
     def test_la_position_actuelle_est_marquee(self):
         page = self.ouvrir()
