@@ -104,20 +104,9 @@ check_ambiances() {
 }
 register_check base check_ambiances
 
-# Après le redémarrage de la mise à jour : les deux sont-ils toujours là ? Puis on remet le bureau comme au départ.
-check_ambiances_apres_mise_a_jour() {
-    section "Ambiances (après la mise à jour et le redémarrage)"
+# Remettre le bureau comme au départ : texte normal et Aube
+ambiances_retour_aube() {
     local out outil=/usr/libexec/binixx/binixx-ambiance texte=/usr/libexec/binixx/binixx-taille-texte
-    if ! wait_for 120 ambiances_session busctl --user status org.kde.plasmashell; then
-        fail "Plasma ne répond pas sur le bus de la session après le redémarrage"
-        return
-    fi
-    out="$(ambiances_session "${outil}" etat 2>&1)"
-    if [[ "${out}" == *"ambiance=contraste"* ]]; then pass "Contraste élevé a survécu à la mise à jour et au redémarrage"; else fail "binixx-ambiance etat : ${out:0:200}"; fi
-    if [[ "${out}" == *"grand-texte=oui"* ]]; then pass "« Grand texte » a survécu à la mise à jour et au redémarrage"; else fail "binixx-ambiance etat : ${out:0:200}"; fi
-    if ambiances_couleurs_du_contraste; then pass "les couleurs du contraste élevé sont toujours dans kdeglobals"; else fail "couleurs du contraste élevé perdues après le redémarrage"; fi
-    if [[ "$(ambiances_reglage kcminputrc Mouse cursorSize)" == 36 ]]; then pass "le pointeur est toujours à 36"; else fail "pointeur après redémarrage : '$(ambiances_reglage kcminputrc Mouse cursorSize)'"; fi
-
     if out="$(ambiances_session "${outil}" grand-texte non 2>&1)"; then pass "binixx-ambiance grand-texte non : ${out}"; else fail "grand-texte non : ${out:0:300}"; fi
     if [[ "$(ambiances_session "${texte}" etat 2>&1)" == 100 ]]; then pass "le texte est revenu à 100 %"; else fail "taille du texte : $(ambiances_session "${texte}" etat 2>&1)"; fi
     if [[ "$(ambiances_reglage kcminputrc Mouse cursorSize || true)" =~ ^(|24)$ ]]; then
@@ -128,4 +117,32 @@ check_ambiances_apres_mise_a_jour() {
     if out="$(ambiances_session "${outil}" appliquer aube 2>&1)"; then pass "binixx-ambiance appliquer aube : ${out}"; else fail "appliquer aube : ${out:0:300}"; fi
     if [[ "$(ambiances_reglage kdeglobals General ColorScheme)" == BinixXClair ]]; then pass "le bureau est revenu à Aube"; else fail "ColorScheme : '$(ambiances_reglage kdeglobals General ColorScheme)'"; fi
 }
+
+# Après le redémarrage de la mise à jour : les deux sont-ils toujours là ? Puis on remet le bureau comme au départ.
+check_ambiances_apres_mise_a_jour() {
+    section "Ambiances (après la mise à jour et le redémarrage)"
+    local out outil=/usr/libexec/binixx/binixx-ambiance
+    if ! wait_for 120 ambiances_session busctl --user status org.kde.plasmashell; then
+        fail "Plasma ne répond pas sur le bus de la session après le redémarrage"
+        return
+    fi
+    out="$(ambiances_session "${outil}" etat 2>&1)"
+    if [[ "${out}" == *"ambiance=contraste"* ]]; then pass "Contraste élevé a survécu à la mise à jour et au redémarrage"; else fail "binixx-ambiance etat : ${out:0:200}"; fi
+    if [[ "${out}" == *"grand-texte=oui"* ]]; then pass "« Grand texte » a survécu à la mise à jour et au redémarrage"; else fail "binixx-ambiance etat : ${out:0:200}"; fi
+    if ambiances_couleurs_du_contraste; then pass "les couleurs du contraste élevé sont toujours dans kdeglobals"; else fail "couleurs du contraste élevé perdues après le redémarrage"; fi
+    if [[ "$(ambiances_reglage kcminputrc Mouse cursorSize)" == 36 ]]; then pass "le pointeur est toujours à 36"; else fail "pointeur après redémarrage : '$(ambiances_reglage kcminputrc Mouse cursorSize)'"; fi
+    ambiances_retour_aube
+}
 register_check after-update check_ambiances_apres_mise_a_jour
+
+# Test sans mise à jour (run-vm-test.sh --skip-update) : la phase after-update n'a pas lieu, le bureau est remis en Aube ici, avant
+# l'explorateur, les applications GTK et les captures du thème
+check_ambiances_retour() {
+    section "Ambiances (retour en Aube, sans mise à jour)"
+    if ! wait_for 120 ambiances_session busctl --user status org.kde.plasmashell; then
+        fail "Plasma ne répond pas sur le bus de la session"
+        return
+    fi
+    ambiances_retour_aube
+}
+register_check retour-aube check_ambiances_retour

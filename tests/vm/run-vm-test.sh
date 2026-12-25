@@ -456,6 +456,7 @@ log "Mémoire vive de la session au repos"
 guest_checks memoire || die "mémoire de la session au repos (voir « Mémoire de la session au repos » plus haut)"
 
 if [[ ${RUN_UPDATE} -ne 1 ]]; then
+    guest_checks retour-aube || die "retour du bureau en Aube"
     explorateur_etape
     verrouillage_etape
     applications_etape
