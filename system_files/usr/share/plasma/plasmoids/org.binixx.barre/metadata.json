@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Projet BinixX OS"
+            }
+        ],
+        "Category": "Application Launchers",
+        "Description": "Un clic sur le logo et la barre s'agrandit : applications, fichiers récents, recherche et calcul",
+        "Icon": "binixx",
+        "Id": "org.binixx.barre",
+        "License": "Apache-2.0",
+        "Name": "Barre qui s'agrandit (à l'essai)",
+        "Website": "https://github.com/Nic69Han/BinixX-OS"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": [
+        "org.kde.plasma.launchermenu"
+    ]
+}

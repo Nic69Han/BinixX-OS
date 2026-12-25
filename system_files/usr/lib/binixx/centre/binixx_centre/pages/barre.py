@@ -6,7 +6,7 @@ from PySide6.QtCore import QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QBrush, QColor, QLinearGradient, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
 
-from .. import barre, theme, widgets
+from .. import barre, barre_vivante, theme, widgets
 
 ORDER = 12
 KEY = "barre"
@@ -109,6 +109,18 @@ class Page(QWidget):
             self.cartes[position] = carte
             page.addWidget(carte)
 
+        page.addWidget(widgets.section("À l'essai", ACCENT))
+        self.vivante = widgets.carte(
+            "La barre qui s'agrandit", "Un clic sur le logo BinixX, ou la touche Windows, et la barre s'ouvre en grand : vos "
+            "applications, vos derniers fichiers, une recherche et un calcul (« 12*7,5 »). Elle remplace le menu Démarrer ; vous "
+            "revenez à l'ancien quand vous voulez.", "Essayer", lambda _=False: self.essayer(),
+            icone="search", couleurs=ACCENT)
+        self.etat_essai = QLabel("")
+        self.etat_essai.setWordWrap(True)
+        page.addWidget(self.etat_essai)
+        self.essai = None       # True : la barre qui s'agrandit est en place ; None : le bureau ne répond pas
+        page.addWidget(self.vivante)
+
         page.addWidget(widgets.section("Aller plus loin", ACCENT))
         page.addWidget(widgets.carte(
             "Taille, applications épinglées, largeur",
@@ -123,6 +135,20 @@ class Page(QWidget):
         super().showEvent(evenement)
         self.actuelle = barre.position_actuelle()
         self.actualiser()
+        self.essai = barre_vivante.etat()
+        self.montrer_essai()
+
+    def essayer(self):
+        """Met la barre qui s'agrandit, ou remet le menu Démarrer habituel."""
+        _, message = barre_vivante.activer(not self.essai)
+        self.essai = barre_vivante.etat()
+        self.montrer_essai(message)
+
+    def montrer_essai(self, message=None):
+        self.vivante.bouton.setText("Revenir au menu habituel" if self.essai else "Essayer")
+        self.vivante.bouton.setEnabled(self.essai is not None)
+        self.etat_essai.setText(message or "")
+        self.etat_essai.setVisible(bool(message))
 
     def choisir(self, position):
         """Envoie l'ordre à Plasma, puis relit la position sans bloquer la fenêtre : Plasma met quelques secondes."""

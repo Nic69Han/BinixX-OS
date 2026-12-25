@@ -364,5 +364,19 @@ class LigneDeCommandeTest(unittest.TestCase):
         self.assertIn("surveiller", sortie.getvalue())
 
 
+class Difference(unittest.TestCase):
+    def test_part_de_l_ecran_qui_a_change(self):
+        fond = ppm(lambda x, y: (20, 30, 60))
+        moitie = ppm(lambda x, y: (240, 240, 240) if x < L // 2 else (20, 30, 60))
+        self.assertEqual(ecran.difference(fond, fond), 0)
+        self.assertAlmostEqual(ecran.difference(fond, moitie), 50, delta=1)
+        # un ciel qui change à peine d'une minute à l'autre ne compte pas
+        self.assertEqual(ecran.difference(fond, ppm(lambda x, y: (24, 34, 66))), 0)
+
+    def test_tailles_differentes_refusees(self):
+        with self.assertRaises(ValueError):
+            ecran.difference(ppm(lambda x, y: (0, 0, 0)), ppm(lambda x, y: (0, 0, 0), 10, 10))
+
+
 if __name__ == "__main__":
     unittest.main()
