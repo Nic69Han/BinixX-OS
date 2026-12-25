@@ -53,6 +53,10 @@ class Paquet(unittest.TestCase):
         for appel in appels:
             self.assertRegex(appel, r"^(commande|Commandes\.\w+\()", appel)
 
+    def test_les_icones_gardent_leur_taille(self):
+        # Kirigami.Icon ramène 44 points à 32 si on ne le lui interdit pas
+        self.assertIn("roundToIconSize: false", lire(UI, "main.qml"))
+
     @unittest.skipUnless(shutil.which("node"), "node absent")
     def test_aucun_texte_tape_n_est_lisible_par_un_shell(self):
         textes = ["word", "$(rm -rf ~)", "`id`; reboot", "a'b\"c", "été 🎄", "x\ny", "", "\ud83c"]

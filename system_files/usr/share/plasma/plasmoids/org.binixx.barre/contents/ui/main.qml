@@ -132,11 +132,13 @@ PlasmoidItem {
                 var large = barre && barre.width > 100 ? Math.min(barre.width, width) : 470;
                 return Qt.rect((width - large) / 2, 0, large, Math.max(36, racine.height));
             }
-            fond: Kirigami.Theme.backgroundColor
+            // Le fond du menu et des fenêtres de BinixX OS (blanc bleuté, bleu nuit) ; en Contraste élevé, celui du bureau, tel quel
+            readonly property color fondDuBureau: Kirigami.Theme.backgroundColor
+            fond: contraste ? fondDuBureau : fondDuBureau.hslLightness < 0.5 ? "#1d1f2a" : "#f5f6fa"
             encre: Kirigami.Theme.textColor
             accent: Kirigami.Theme.highlightColor
             surAccent: Kirigami.Theme.highlightedTextColor
-            contraste: fond.hslLightness < 0.06
+            contraste: fondDuBureau.hslLightness < 0.06
             police: Kirigami.Theme.defaultFont.family
             duree: Kirigami.Units.longDuration > 1 ? 260 : 0
             // une icône du thème, ou une image fournie avec le résultat (les pictogrammes de BinixX OS)
@@ -149,6 +151,7 @@ PlasmoidItem {
                         visible: !parent.dessinee
                         source: parent.dessinee ? "" : parent.source
                         fallback: "application-x-executable"
+                        roundToIconSize: false      // sinon 44 points deviennent 32
                     }
                     Image {
                         anchors.fill: parent
