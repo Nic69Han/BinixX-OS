@@ -147,7 +147,8 @@ applications gardent un contenu opaque (lisibilité, comme le « Mica » de Wind
      bureau ne répond pas ;
   3. un service de chaque session (`binixx-kvantum.path` surveille `~/.config/kdeglobals`, `binixx-kvantum.service` lance
      `binixx-ambiance kvantum`) refait la même chose chaque fois que les couleurs changent, même depuis Configuration du système,
-     et à l'ouverture de session (comptes existants).
+     et à l'ouverture de session (comptes existants). systemd ne surveille plus les fichiers tant que ce service tourne : avant de
+     finir, il vérifie donc que les couleurs n'ont pas encore changé, et recommence sinon.
   Un thème `Win11OS-*` d'origine (translucide) choisi à la main est suivi dans sa famille, jamais remplacé par l'opaque ; un autre thème Kvantum choisi à la main (Kvantum Manager) n'est jamais remplacé, et des couleurs qui ne sont pas celles de
   BinixX OS (Contraste élevé, couleurs de KDE) ne touchent à rien.
 
