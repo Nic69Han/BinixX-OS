@@ -6,7 +6,7 @@ from PySide6.QtCore import QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QBrush, QColor, QLinearGradient, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
 
-from .. import barre, barre_vivante, theme, widgets
+from .. import barre, barre_vivante, demandes, theme, widgets
 
 ORDER = 12
 KEY = "barre"
@@ -112,7 +112,7 @@ class Page(QWidget):
         page.addWidget(widgets.section("À l'essai", ACCENT))
         self.vivante = widgets.carte(
             "La barre qui s'agrandit", "Un clic sur le logo BinixX, ou la touche Windows, et la barre s'ouvre en grand : vos "
-            "applications, vos derniers fichiers, une recherche et un calcul (« 12*7,5 »). Elle remplace le menu Démarrer ; vous "
+            "applications, vos derniers fichiers, une recherche, un calcul (« 12*7,5 ») et vos demandes (« le son est trop fort »). Elle remplace le menu Démarrer ; vous "
             "revenez à l'ancien quand vous voulez.", "Essayer", lambda _=False: self.essayer(),
             icone="search", couleurs=ACCENT)
         self.etat_essai = QLabel("")
@@ -120,6 +120,13 @@ class Page(QWidget):
         page.addWidget(self.etat_essai)
         self.essai = None       # True : la barre qui s'agrandit est en place ; None : le bureau ne répond pas
         page.addWidget(self.vivante)
+        self.demandes = widgets.carte(
+            "Demander avec vos mots", "Écrivez « je n'ai plus de son » ou « ça rame » : BinixX propose, vous décidez, et vous pouvez annuler. "
+            "Tout se passe sur ce PC, rien n'est envoyé.", "Ne plus proposer", lambda _=False: self.basculer_demandes(), icone="zap",
+            couleurs=theme.ACCENTS["orange"])
+        self.faits = widgets.discret("")
+        page.addWidget(self.demandes)
+        page.addWidget(self.faits)
 
         page.addWidget(widgets.section("Aller plus loin", ACCENT))
         page.addWidget(widgets.carte(
@@ -144,7 +151,21 @@ class Page(QWidget):
         self.essai = barre_vivante.etat()
         self.montrer_essai(message)
 
+    def basculer_demandes(self):
+        demandes.activer(not demandes.lire_journal()["actif"])
+        self.montrer_demandes()
+
+    def montrer_demandes(self):
+        """Le bouton pour couper ou remettre les demandes, et ce qu'elles ont changé sur le PC (docs/barre-ia.md)."""
+        journal = demandes.lire_journal()
+        self.demandes.setVisible(bool(self.essai))
+        self.demandes.bouton.setText("Ne plus proposer" if journal["actif"] else "Proposer à nouveau")
+        self.faits.setText("Fait récemment :\n" + "\n".join(f"  {f['quand'][8:10]}/{f['quand'][5:7]} à {f['quand'][11:16]} : {f['texte']}"
+                                                            for f in journal["faits"][:5]))
+        self.faits.setVisible(bool(self.essai and journal["faits"]))
+
     def montrer_essai(self, message=None):
+        self.montrer_demandes()
         self.vivante.bouton.setText("Revenir au menu habituel" if self.essai else "Essayer")
         self.vivante.bouton.setEnabled(self.essai is not None)
         self.etat_essai.setText(message or "")

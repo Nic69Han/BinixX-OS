@@ -4,6 +4,7 @@ Un clic sur le logo BinixX, ou la touche **Windows**, et la petite barre s'ouvre
 - vos **applications** (« Tout voir » pour les avoir toutes) et vos **derniers fichiers** ;
 - une **recherche** : une application, un réglage (« wifi »), un logiciel que vous aviez sous Windows (« word »), un fichier ;
 - un **calcul** : « 12*7,5 » donne 90, Entrée copie le résultat ;
+- une **demande** avec vos mots, « le son est trop fort » : BinixX propose, vous décidez ([barre-ia.md](barre-ia.md)) ;
 - **Verrouiller, Redémarrer, Éteindre**.
 
 Échap, ou un clic à côté, la referme.

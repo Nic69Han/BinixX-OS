@@ -4,6 +4,9 @@ Objectif : aider un utilisateur qui quitte Windows à **comprendre, réparer et 
 jargon. Étude, rien n'est livré : chaque niveau est un chantier à part, avec ses tests, à lancer sur
 décision du propriétaire.
 
+> **Livré à l'essai : la barre qui comprend une demande** ([barre-ia.md](barre-ia.md)). C'est le niveau 2 pour les gestes du quotidien,
+> avec un petit modèle local fourni dans l'image, qui ne rédige rien. Les autres niveaux restent à décider.
+
 > **Principe : l'IA propose, l'utilisateur décide, rien ne sort du PC sans son accord.**
 
 ## Les quatre niveaux

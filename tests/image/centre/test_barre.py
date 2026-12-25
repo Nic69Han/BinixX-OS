@@ -7,6 +7,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ICI = os.path.dirname(__file__)
 RACINE = os.environ.get("BINIXX_CENTRE", os.path.join(ICI, "../../../system_files/usr/lib/binixx/centre"))
@@ -279,6 +280,22 @@ class PageDuCentre(unittest.TestCase):
         self.assertFalse(self.vivante)
         self.assertEqual(bouton.text(), "Essayer")
         page.close()
+
+    def test_couper_les_demandes_et_voir_ce_qui_a_ete_fait(self):
+        from binixx_centre import demandes
+        with tempfile.TemporaryDirectory() as dossier, mock.patch.object(demandes, "JOURNAL", os.path.join(dossier, "demandes.json")):
+            demandes.ecrire_journal({"actif": True, "faits": [{"quand": "2026-12-25T21:04", "texte": "Le son est à 40 %.", "retour": None}]})
+            page = self.ouvrir()
+            self.assertTrue(page.demandes.isHidden())           # seulement pendant l'essai
+            page.vivante.bouton.click()
+            self.assertFalse(page.demandes.isHidden())
+            self.assertIn("25/12 à 21:04 : Le son est à 40 %.", page.faits.text())
+            page.demandes.bouton.click()
+            self.assertFalse(demandes.lire_journal()["actif"])
+            self.assertEqual(page.demandes.bouton.text(), "Proposer à nouveau")
+            page.demandes.bouton.click()
+            self.assertTrue(demandes.lire_journal()["actif"])
+            page.close()
 
     def test_hors_session_l_essai_est_desactive(self):
         self.vivante = None
