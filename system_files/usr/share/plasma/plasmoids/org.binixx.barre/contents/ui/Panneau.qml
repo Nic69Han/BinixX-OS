@@ -14,6 +14,12 @@ Item {
     property color encre: "#13203a"
     property color accent: "#0c6eee"
     property color surAccent: "#ffffff"
+    // Le bouton qui agit : blanc sur un bleu soutenu, nuit sur un bleu clair (4,5 de contraste au moins)
+    readonly property color surBouton: contraste ? surAccent : clarte(accent) > 0.18 ? "#0b1220" : "#ffffff"
+    function clarte(c) {
+        var canal = v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        return 0.2126 * canal(c.r) + 0.7152 * canal(c.g) + 0.0722 * canal(c.b);
+    }
     property bool contraste: false
     property string police: "Inter"
     property int duree: 260
@@ -685,7 +691,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: bouton.nom
                 font { family: panneau.police; pixelSize: bouton.plein || bouton.borde ? 14 : 13; weight: Font.Medium }
-                color: bouton.plein ? panneau.surAccent : panneau.encre
+                color: bouton.plein ? panneau.surBouton : panneau.encre
             }
         }
         MouseArea {

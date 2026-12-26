@@ -276,6 +276,16 @@ class Panneau(unittest.TestCase):
         self.touche(Qt.Key_Return)
         self.assertEqual((recus["annuler"], self.p.property("ouvert")), ([], False))
 
+    def test_le_bouton_reste_lisible(self):
+        def clarte(c):
+            canaux = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in (c.redF(), c.greenF(), c.blueF())]
+            return 0.2126 * canaux[0] + 0.7152 * canaux[1] + 0.0722 * canaux[2]
+        for accent in ("#0c6eee", "#4cc2ff", "#3daee9", "#000000", "#ffffff", "#e5484d"):
+            self.p.setProperty("accent", QColor(accent))
+            fond, texte = sorted((clarte(QColor(accent)), clarte(self.p.property("surBouton"))))
+            with self.subTest(accent=accent):
+                self.assertGreaterEqual((texte + 0.05) / (fond + 0.05), 4.5)
+
     def test_dire_non(self):
         for geste in ("touche", "souris", "texte"):
             with self.subTest(geste=geste):

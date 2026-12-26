@@ -71,13 +71,16 @@ check_demande_apres() {
     out="$(vivante_session "${VIVANTE}" annuler 2>&1)"
     if grep -q '"reussi": true' <<<"${out}"; then pass "annulé : ${out}"; else fail "annuler : ${out:0:400}"; fi
     out="$(vivante_session "${VIVANTE}" preparer texte_normal 2>&1)"
-    if grep -q "déjà" <<<"${out}"; then pass "le texte est revenu à sa taille"; else fail "après l'annulation : ${out:0:400}"; fi
+    if grep -q '"bouton": ""' <<<"${out}"; then pass "le texte est revenu à sa taille"; else fail "après l'annulation : ${out:0:400}"; fi
     # Chaque diagnostic répond, sans rien changer
     local nom
     for nom in son_panne internet_panne imprimante_panne lent luminosite_monter bluetooth_oui silence texte_grand sombre; do
         out="$(vivante_session "${VIVANTE}" preparer "${nom}" 2>&1)"
         if grep -q '"genre": "carte"' <<<"${out}"; then pass "${nom} : $(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["phrase"])' "${out}")"; else fail "${nom} : ${out:0:400}"; fi
     done
+    # La machine de test est branchée au réseau : la réponse ne doit pas dire le contraire
+    out="$(vivante_session "${VIVANTE}" preparer internet_panne 2>&1)"
+    if grep -q "aucun r" <<<"${out}"; then fail "réseau mal lu : ${out:0:400} ; $(vivante_session nmcli -t networking connectivity 2>&1) ; $(vivante_session nmcli -t -f STATE general 2>&1)"; else pass "le réseau de la machine est bien lu"; fi
     for nom in silence silence_fin; do
         out="$(vivante_session "${VIVANTE}" faire "${nom}" 2>&1)"
         if grep -q '"reussi": true' <<<"${out}"; then pass "${nom} : fait"; else fail "${nom} : ${out:0:400}"; fi

@@ -56,7 +56,9 @@ class PC:
         elif mots == "nmcli radio wifi":
             return 0, e["wifi"] + "\n"
         elif "connectivity" in argv:
-            return 0, e["reseau"] + "\n"
+            return (1, "") if e["reseau"] is None or ("check" in argv and e.get("sans_droit")) else (0, e["reseau"] + "\n")
+        elif "STATE" in argv:
+            return 0, e.get("general", "connected") + "\n"
         elif argv[0] == "lpstat":
             return 0, e["imprimantes"] if "-p" in argv else e["file"]
         return 0, ""
@@ -113,6 +115,10 @@ class Preparer(unittest.TestCase):
                 ("bluetooth_oui", {"bluetooth": True}, "déjà allumé", demandes.VOIR_LE_BLUETOOTH),
                 ("internet_panne", {"wifi": "disabled", "reseau": "none"}, "Wi-Fi est éteint", ("wifi", True)),
                 ("internet_panne", {"reseau": "limited"}, "box", demandes.VOIR_LES_RESEAUX),
+                ("internet_panne", {"sans_droit": True}, "Internet marche", demandes.VOIR_LES_RESEAUX),
+                ("internet_panne", {"reseau": None}, "bien relié", demandes.VOIR_LES_RESEAUX),
+                ("internet_panne", {"reseau": "unknown"}, "bien relié", demandes.VOIR_LES_RESEAUX),
+                ("internet_panne", {"reseau": "none", "general": "disconnected"}, "aucun réseau", demandes.VOIR_LES_RESEAUX),
                 ("internet_panne", {"wifi": "disabled"}, "Internet marche", demandes.VOIR_LES_RESEAUX),
                 ("imprimante_panne", {"imprimantes": ""}, "Aucune imprimante", demandes.VOIR_LES_IMPRIMANTES),
                 ("imprimante_panne", {"file": "HP-12 lea 1024 ven.\nHP-13 lea 9 ven.\n"}, "2 impressions attendent", ("impression", "HP-12")),

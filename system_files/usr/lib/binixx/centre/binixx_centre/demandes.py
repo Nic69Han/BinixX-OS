@@ -231,7 +231,11 @@ def _bluetooth(oui):
 def _internet(run):
     _, radio = run(["nmcli", "radio", "wifi"], timeout=5, env=ANGLAIS)
     code, etat = run(["nmcli", "-t", "networking", "connectivity", "check"], timeout=15, env=ANGLAIS)
+    if code != 0:       # vérifier demande un droit que cette session peut ne pas avoir : on lit alors le dernier état connu
+        code, etat = run(["nmcli", "-t", "networking", "connectivity"], timeout=5, env=ANGLAIS)
     etat = etat.strip() if code == 0 else ""
+    _, general = run(["nmcli", "-t", "-f", "STATE", "general"], timeout=5, env=ANGLAIS)
+    relie = general.strip().startswith("connected")
     if etat == "full":
         return _reponse("Internet marche sur ce PC. Si un seul site ne s'ouvre pas, la panne vient de ce site.", "Voir les réseaux",
                         VOIR_LES_RESEAUX)
@@ -242,6 +246,9 @@ def _internet(run):
                         VOIR_LES_RESEAUX)
     if etat == "limited":
         return _reponse("Le PC est relié au réseau, mais la box ne donne pas Internet. Débranchez-la 30 secondes, puis rebranchez-la.",
+                        "Voir les réseaux", VOIR_LES_RESEAUX)
+    if relie:
+        return _reponse("Le PC est bien relié à un réseau. Si rien ne s'ouvre, débranchez la box 30 secondes, puis rebranchez-la.",
                         "Voir les réseaux", VOIR_LES_RESEAUX)
     return _reponse("Le PC n'est relié à aucun réseau.", "Choisir un réseau", VOIR_LES_RESEAUX)
 
