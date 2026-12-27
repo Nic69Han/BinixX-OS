@@ -5,7 +5,7 @@
 entourer_session() {
     local uid ecran
     uid="$(id -u "${TEST_USER}")"
-    ecran="$(find "/run/user/${uid}" -maxdepth 1 -name 'wayland-[0-9]*' ! -name '*.lock' -printf '%f\n' | sort | head -n 1)"
+    ecran="$(find "/run/user/${uid}" -maxdepth 1 -name 'wayland-[0-9]*' ! -name '*.lock' -printf '%f\n' 2>/dev/null | sort | head -n 1)"
     runuser -u "${TEST_USER}" -- env XDG_RUNTIME_DIR="/run/user/${uid}" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/${uid}/bus" \
         WAYLAND_DISPLAY="${ecran}" QT_QPA_PLATFORM=wayland "$@"
 }

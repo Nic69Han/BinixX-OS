@@ -59,7 +59,7 @@ QFrame#panneau QLabel {{ color: {encre}; background: transparent; }}
 QLabel#lu {{ font-size: 11pt; font-weight: 600; }}
 QLabel#discret {{ color: {doux}; font-size: 9pt; }}
 QPushButton#choix {{ color: {encre}; background: transparent; border: 2px solid transparent; border-radius: 14px; padding: 8px 12px;
-                     text-align: left; font-size: 10.5pt; }}
+                     text-align: left; font-size: 10.5pt; outline: none; }}
 QPushButton#choix:hover {{ background: {survol}; }}
 QPushButton#choix:focus {{ border-color: {plein}; }}
 QPushButton#choix[plein="true"] {{ background: {plein}; color: {sur_plein}; font-weight: 600; }}
