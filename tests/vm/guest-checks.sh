@@ -8,7 +8,7 @@
 #   explorateur     juste après base : les vérifications qui ouvrent une fenêtre (Dolphin), avant la capture d'écran de run-vm-test.sh
 #   retour-aube     test sans mise à jour (--skip-update) : le bureau, laissé en Contraste élevé par base, est remis en Aube
 #   memoire         session fraîche au repos, juste après un redémarrage : relevé de la mémoire vive (checks.d/88-memoire.sh)
-#   barre-essai, barre-retour   barre qui s'agrandit : mise en place avant les captures, puis retour au menu Démarrer habituel
+#   barre-essai, barre-demande-avant, barre-demande-apres, barre-retour   barre qui s'agrandit : mise en place avant les captures, puis retour au menu Démarrer habituel
 #   theme-aube, theme-nuit, theme-contraste, theme-fin   style Windows 11 : une ambiance posée puis Dolphin ouvert pour la capture d'écran
 
 set -uo pipefail
@@ -326,7 +326,7 @@ applications)
 memoire)
     run_module_checks memoire
     ;;
-barre-essai | barre-retour)
+barre-essai | barre-demande-avant | barre-demande-apres | barre-retour)
     # Barre qui s'agrandit : mise en place puis retour au menu habituel, autour des captures de run-vm-test.sh (checks.d/93-barre-vivante.sh)
     run_module_checks "${PHASE}"
     ;;

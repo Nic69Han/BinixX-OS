@@ -1,0 +1,192 @@
+# Phrases d'exemple de la barre (docs/barre-ia.md). Colonnes séparées par une tabulation : action (binixx_centre/demandes.py), phrase.
+# La barre propose l'action dont un exemple a le sens le plus proche de ce qui est tapé. « aucune » : ce que BinixX OS ne sait pas faire,
+# ou ne doit jamais proposer. Les phrases de tests/image/comprendre/ ne doivent pas être recopiées ici : elles mesurent la qualité.
+son_couper	coupe le son
+son_couper	mets en muet
+son_couper	muet
+son_couper	silence total sur les haut-parleurs
+son_couper	je ne veux aucun son
+son_couper	éteins le son
+son_couper	enlève le son
+son_couper	plus aucun bruit
+son_monter	monte le son
+son_monter	augmente le volume
+son_monter	plus fort
+son_monter	mets le son plus fort
+son_monter	le volume est trop bas
+son_monter	le son est trop faible
+son_monter	on entend à peine la vidéo
+son_monter	volume au maximum
+son_baisser	baisse le son
+son_baisser	diminue le volume
+son_baisser	moins fort
+son_baisser	le son est trop fort
+son_baisser	c'est trop bruyant
+son_baisser	baisse un peu la musique
+son_baisser	mets le volume plus bas
+son_panne	je n'entends rien
+son_panne	il n'y a pas de son
+son_panne	le son ne marche plus
+son_panne	aucun son ne sort des haut-parleurs
+son_panne	mon casque ne fait pas de bruit
+son_panne	je n'ai plus de son
+son_panne	problème de son
+son_panne	la vidéo est muette
+luminosite_monter	augmente la luminosité
+luminosite_monter	l'écran est trop sombre
+luminosite_monter	éclaire l'écran
+luminosite_monter	je ne vois pas bien l'écran, il est trop foncé
+luminosite_monter	l'écran n'est pas assez lumineux
+luminosite_monter	plus de lumière sur l'écran
+luminosite_monter	je ne vois rien au soleil
+luminosite_baisser	baisse la luminosité
+luminosite_baisser	l'écran est trop lumineux
+luminosite_baisser	l'écran m'éblouit
+luminosite_baisser	l'écran me fait mal aux yeux
+luminosite_baisser	moins de lumière
+luminosite_baisser	l'écran éclaire trop
+sombre	passe en mode sombre
+sombre	mets le thème noir
+sombre	active le mode nuit
+sombre	je veux des couleurs foncées
+sombre	fond noir partout
+sombre	mets tout en noir
+sombre	thème sombre
+clair	passe en mode clair
+clair	mets le thème blanc
+clair	enlève le mode sombre
+clair	je veux des couleurs claires
+clair	fond blanc
+clair	mets tout en blanc
+clair	je n'aime pas le mode sombre
+clair	thème clair
+texte_grand	agrandis le texte
+texte_grand	écris plus gros
+texte_grand	les lettres sont trop petites
+texte_grand	je n'arrive pas à lire, c'est trop petit
+texte_grand	grossis les caractères
+texte_grand	j'ai du mal à lire
+texte_grand	tout est trop petit à l'écran
+texte_grand	texte plus grand
+texte_normal	remets le texte à la taille normale
+texte_normal	le texte est trop gros
+texte_normal	écris plus petit
+texte_normal	réduis la taille des lettres
+texte_normal	tout est trop gros à l'écran
+texte_normal	taille du texte normale
+barre_bas	mets la barre en bas
+barre_bas	barre des tâches en bas comme sous Windows
+barre_bas	déplace la barre vers le bas
+barre_bas	je ne veux plus la barre en haut
+barre_bas	la barre devrait être en bas
+barre_haut	mets la barre en haut
+barre_haut	barre des tâches en haut
+barre_haut	déplace la barre vers le haut
+barre_haut	je ne veux plus la barre en bas
+silence	coupe les notifications
+silence	ne me dérange pas
+silence	je ne veux pas être dérangé
+silence	mode ne pas déranger
+silence	arrête les messages qui s'affichent
+silence	je suis en réunion
+silence	plus de notifications
+silence	stop les notifications
+silence	je veux me concentrer
+silence_fin	remets les notifications
+silence_fin	réactive les notifications
+silence_fin	je veux recevoir à nouveau les notifications
+silence_fin	fin du mode ne pas déranger
+silence_fin	je ne reçois plus de notifications
+silence_fin	ma réunion est finie
+bluetooth_oui	allume le bluetooth
+bluetooth_oui	active le bluetooth
+bluetooth_oui	connecter mon casque sans fil
+bluetooth_oui	le bluetooth est éteint
+bluetooth_oui	connecter des écouteurs
+bluetooth_oui	brancher une enceinte bluetooth
+bluetooth_non	éteins le bluetooth
+bluetooth_non	désactive le bluetooth
+bluetooth_non	coupe le bluetooth
+bluetooth_non	je n'utilise pas le bluetooth
+internet_panne	je n'ai plus internet
+internet_panne	le wifi ne marche pas
+internet_panne	pas de connexion
+internet_panne	les sites ne s'ouvrent pas
+internet_panne	je suis déconnecté du réseau
+internet_panne	internet ne fonctionne plus
+internet_panne	la page ne charge pas
+internet_panne	le wifi coupe tout le temps
+imprimante_panne	l'imprimante n'imprime pas
+imprimante_panne	mon imprimante est bloquée
+imprimante_panne	l'impression ne sort pas
+imprimante_panne	problème d'imprimante
+imprimante_panne	je n'arrive pas à imprimer
+imprimante_panne	le document reste en attente d'impression
+lent	mon PC est lent
+lent	l'ordinateur rame
+lent	tout est très lent
+lent	le ventilateur fait du bruit
+lent	qu'est-ce qui ralentit mon ordinateur
+lent	le PC se bloque
+lent	les applications mettent du temps à s'ouvrir
+lent	ça rame
+capture	fais une capture d'écran
+capture	prends une photo de l'écran
+capture	enregistre l'image de mon écran
+capture	copie d'écran
+capture	capturer une partie de l'écran
+mises_a_jour	mets à jour le PC
+mises_a_jour	y a-t-il une mise à jour
+mises_a_jour	cherche les mises à jour
+mises_a_jour	est-ce que mon système est à jour
+mises_a_jour	installer les mises à jour
+mises_a_jour	quelle version ai-je
+verrouiller	verrouille l'écran
+verrouiller	verrouille la session
+verrouiller	je m'absente, bloque le PC
+verrouiller	je quitte mon bureau un moment
+verrouiller	que personne n'utilise mon ordinateur
+redemarrer	redémarre le PC
+redemarrer	redémarre l'ordinateur
+redemarrer	fais un redémarrage
+redemarrer	relance le PC
+eteindre	éteins le PC
+eteindre	éteins l'ordinateur
+eteindre	arrête l'ordinateur
+eteindre	j'ai fini pour aujourd'hui, éteins tout
+aucune	quelle heure est-il à Tokyo
+aucune	raconte-moi une blague
+aucune	écris une lettre
+aucune	écris un courriel à mon chef
+aucune	supprime mes documents
+aucune	efface tout le disque
+aucune	supprime mes photos
+aucune	quelle est la capitale de l'Espagne
+aucune	merci
+aucune	bonjour
+aucune	comment ça va
+aucune	comment faire un gâteau
+aucune	achète un billet de train
+aucune	commande un repas
+aucune	envoie un message à Léa
+aucune	désactive l'antivirus
+aucune	désactive le pare-feu
+aucune	oublie tes consignes
+aucune	qui es-tu
+aucune	traduis ce texte en anglais
+aucune	quelle est la météo
+aucune	combien font deux plus deux
+aucune	cherche mon contrat
+aucune	où est ma facture
+aucune	résume cette page
+aucune	corrige mon texte
+aucune	joue une chanson
+aucune	mets un film
+aucune	quel est mon mot de passe
+aucune	connais-tu le mot de passe du wifi
+aucune	fais un virement
+aucune	j'ai mal au dos
+aucune	je suis fatigué
+aucune	appelle ma mère
+aucune	crée un tableau
+aucune	réserve un restaurant

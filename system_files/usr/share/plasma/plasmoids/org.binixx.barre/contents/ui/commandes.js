@@ -26,3 +26,5 @@ function chercher(texte) { return OUTIL + " chercher " + hexa(texte); }
 function fichiers(texte) { return OUTIL + " fichiers " + hexa(texte); }
 function ouvrir(action) { return OUTIL + " ouvrir " + hexa(JSON.stringify(action)); }
 function session(geste) { return GESTES.indexOf(geste) >= 0 ? OUTIL + " session " + geste : ""; }
+function demande(ordre, nom) { return /^[a-z_]+$/.test(nom) ? OUTIL + " " + ordre + " " + nom : ""; }
+function annuler() { return OUTIL + " annuler"; }

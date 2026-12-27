@@ -437,6 +437,25 @@ barre_etape() {
     sleep 2
     qmp screendump "{\"filename\": \"${WORK}/barre-3.ppm\"}" || barre_status=1
     ecran_a_change "${WORK}/barre-1.ppm" "${WORK}/barre-3.ppm" 8 "Échap referme la barre" || barre_status=1
+    # Une demande avec ses mots : la barre propose, demande, fait, et sait annuler (docs/barre-ia.md)
+    touche meta_l || barre_status=1
+    sleep 3
+    for lettre in t e x t e spc p l u s spc g r o s; do    # des lettres à la même place en AZERTY et en QWERTY
+        touche "${lettre}" || barre_status=1
+        sleep 0.2
+    done
+    sleep 6
+    screenshot barre-propose
+    touche ret || barre_status=1
+    sleep 4
+    screenshot barre-question
+    guest_checks barre-demande-avant || barre_status=$?
+    touche ret || barre_status=1
+    sleep 12
+    screenshot barre-fait
+    guest_checks barre-demande-apres || barre_status=$?
+    touche esc || true
+    sleep 2
     guest_checks barre-retour || barre_status=$?
     touche meta_l || true
     sleep 5

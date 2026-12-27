@@ -14,6 +14,12 @@ Item {
     property color encre: "#13203a"
     property color accent: "#0c6eee"
     property color surAccent: "#ffffff"
+    // Le bouton qui agit : blanc sur un bleu soutenu, nuit sur un bleu clair (4,5 de contraste au moins)
+    readonly property color surBouton: contraste ? surAccent : clarte(accent) > 0.18 ? "#0b1220" : "#ffffff"
+    function clarte(c) {
+        var canal = v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        return 0.2126 * canal(c.r) + 0.7152 * canal(c.g) + 0.0722 * canal(c.b);
+    }
     property bool contraste: false
     property string police: "Inter"
     property int duree: 260
@@ -27,6 +33,10 @@ Item {
     property bool toutes: false             // toutes les applications, au lieu des favorites
     property bool ouvert: false
     property int choix: 0
+    // Une demande en cours (docs/barre-ia.md) : null, ou {etat: "attente" | "question" | "fait", titre, phrase, detail, bouton, secondaire}
+    property var carte: null
+    property string demandeEnCours: ""
+    readonly property color aube: contraste ? accent : "#ffb27a"
 
     readonly property alias texte: champ.text
     readonly property bool cherche: champ.text.trim() !== ""
@@ -50,10 +60,14 @@ Item {
     signal demande(string texte)
     signal choisi(var action)
     signal session(string geste)
+    signal preparation(string nom)          // dire ce qui va changer
+    signal execution(string nom)            // le faire
+    signal annulation()                     // remettre comme avant
     signal ferme()
 
     function ouvrir() {
         champ.text = "";
+        carte = null;
         groupes = [];
         toutes = false;
         choix = 0;
@@ -75,6 +89,18 @@ Item {
         }
         if (!element)
             return;
+        if (element.action[0] === "demande") {
+            if (element.action[2] === "direct") {
+                execution(element.action[1]);
+                fermer();
+                return;
+            }
+            demandeEnCours = element.action[1];
+            carte = {etat: "attente", titre: element.titre, phrase: "Je regarde…", detail: "", bouton: "", secondaire: ""};
+            zone.contentY = 0;
+            preparation(demandeEnCours);
+            return;
+        }
         if (element.action[0] === "copier") {
             pressePapiers.text = element.action[1];
             pressePapiers.selectAll();
@@ -83,6 +109,42 @@ Item {
             choisi(element.action);
         }
         fermer();
+    }
+    // Les réponses de binixx-barre-vivante : ce qui va changer, puis ce qui a été fait
+    function montrerPreparation(reponse) {
+        if (!carte || carte.etat !== "attente" || reponse.demande !== demandeEnCours)
+            return;
+        carte = {etat: "question", titre: reponse.titre, phrase: reponse.phrase, detail: reponse.detail, bouton: reponse.bouton,
+            secondaire: reponse.bouton ? "Non merci" : "D'accord"};
+    }
+    function montrerResultat(reponse) {
+        if (!carte || carte.etat !== "attente" || (!carte.agit && !reponse.echec))
+            return;
+        carte = {etat: "fait", titre: carte.titre, phrase: reponse.message, detail: "", bouton: reponse.annulable ? "Annuler" : "", secondaire: "Fermer",
+            rate: !reponse.reussi};
+    }
+    function accepter() {
+        if (!carte || carte.etat === "attente")
+            return;
+        var fait = carte.etat === "fait";
+        // Entrée ferme la carte quand il n'y a rien à faire, et n'annule jamais ce qui vient d'être fait
+        if (!carte.bouton || fait) {
+            refuser();
+            return;
+        }
+        attendre("Un instant…");
+        execution(demandeEnCours);
+    }
+    function defaire() {
+        attendre("Je remets comme avant…");
+        annulation();
+    }
+    function attendre(phrase) { carte = {etat: "attente", agit: true, titre: carte.titre, phrase: phrase, detail: "", bouton: "", secondaire: ""}; }
+    function refuser() {
+        if (carte && carte.etat === "fait")
+            fermer();
+        carte = null;
+        champ.forceActiveFocus();
     }
     function deplacer(vertical, horizontal) {
         var n = liste.length, suivant = choix;
@@ -169,7 +231,7 @@ Item {
         property real avance: panneau.ouvert ? 1 : 0
         readonly property int large: Math.min(panneau.width - 2 * panneau.marge, Math.max(640, panneau.depart.width))
         readonly property int haute: Math.min(panneau.height - 2 * panneau.marge - 40,
-            entete.height + pied.height + Math.min(contenu.implicitHeight, 520) + 8)
+            entete.height + pied.height + Math.min(panneau.carte ? laCarte.implicitHeight : contenu.implicitHeight, 520) + 8)
         property real hauteVivante: haute
 
         width: panneau.depart.width + (large - panneau.depart.width) * avance
@@ -233,9 +295,10 @@ Item {
                         clip: true
                         maximumLength: 200
                         Accessible.role: Accessible.EditableText
-                        Accessible.name: "Rechercher ou calculer"
+                        Accessible.name: "Demander, chercher ou calculer"
                         onTextChanged: {
                             panneau.entreeEnAttente = false;
+                            panneau.carte = null;
                             panneau.enRecherche = panneau.cherche;
                             zone.contentY = 0;
                             panneau.choix = 0;
@@ -244,7 +307,14 @@ Item {
                         }
                         Keys.onPressed: evenement => {
                             var pris = true;
-                            if (evenement.key === Qt.Key_Escape) {
+                            if (panneau.carte) {
+                                if (evenement.key === Qt.Key_Escape)
+                                    panneau.refuser();
+                                else if (evenement.key === Qt.Key_Return || evenement.key === Qt.Key_Enter)
+                                    panneau.accepter();
+                                else
+                                    pris = [Qt.Key_Up, Qt.Key_Down].indexOf(evenement.key) >= 0;
+                            } else if (evenement.key === Qt.Key_Escape) {
                                 if (text !== "") text = ""; else if (panneau.toutes) panneau.toutes = false; else panneau.fermer();
                             } else if (evenement.key === Qt.Key_Return || evenement.key === Qt.Key_Enter) {
                                 panneau.valider(panneau.choix);
@@ -265,7 +335,7 @@ Item {
                             anchors.fill: parent
                             verticalAlignment: Text.AlignVCenter
                             visible: champ.text === ""
-                            text: "Rechercher ou calculer"
+                            text: "Demandez, cherchez ou calculez"
                             font: champ.font
                             color: panneau.doux
                             elide: Text.ElideRight
@@ -291,6 +361,7 @@ Item {
                 contentHeight: contenu.implicitHeight
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
+                visible: !panneau.carte
 
                 Column {
                     id: contenu
@@ -447,6 +518,83 @@ Item {
                 }
             }
 
+            // --- une demande : ce qui va changer, un bouton pour l'accepter, puis de quoi revenir en arrière
+            Column {
+                id: laCarte
+                objectName: "carte"
+                anchors { top: entete.bottom; left: parent.left; right: parent.right; leftMargin: 28; rightMargin: 28 }
+                visible: panneau.carte !== null
+                topPadding: 6
+                bottomPadding: 10
+                spacing: 8
+                Accessible.role: Accessible.AlertMessage
+                Accessible.name: panneau.carte ? panneau.carte.phrase : ""
+                Row {
+                    spacing: 9
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 10
+                        height: 10
+                        radius: 5
+                        color: panneau.aube
+                        SequentialAnimation on opacity {
+                            running: panneau.carte !== null && panneau.carte.etat === "attente" && panneau.duree > 0
+                            loops: Animation.Infinite
+                            alwaysRunToEnd: true
+                            NumberAnimation { to: 0.3; duration: 450 }
+                            NumberAnimation { to: 1; duration: 450 }
+                        }
+                    }
+                    Text {
+                        text: panneau.carte ? panneau.carte.titre : ""
+                        textFormat: Text.PlainText
+                        font { family: panneau.police; pixelSize: 13; weight: Font.DemiBold }
+                        color: panneau.doux
+                    }
+                }
+                Text {
+                    objectName: "phrase"
+                    width: parent.width
+                    text: panneau.carte ? panneau.carte.phrase : ""
+                    textFormat: Text.PlainText
+                    wrapMode: Text.WordWrap
+                    font { family: panneau.police; pixelSize: 21; weight: Font.DemiBold }
+                    color: panneau.encre
+                }
+                Text {
+                    width: parent.width
+                    visible: text !== ""
+                    text: panneau.carte ? panneau.carte.detail : ""
+                    textFormat: Text.PlainText
+                    wrapMode: Text.WordWrap
+                    font { family: panneau.police; pixelSize: 14 }
+                    color: panneau.doux
+                }
+                Item { width: 1; height: 4; visible: boutons.visible }
+                Row {
+                    id: boutons
+                    spacing: 8
+                    visible: panneau.carte !== null && panneau.carte.etat !== "attente"
+                    Bouton {
+                        objectName: "principal"
+                        readonly property bool retour: panneau.carte !== null && panneau.carte.etat === "fait"
+                        visible: nom !== ""
+                        nom: panneau.carte ? panneau.carte.bouton : ""
+                        plein: !retour
+                        borde: retour
+                        implicitHeight: 42
+                        onClique: retour ? panneau.defaire() : panneau.accepter()
+                    }
+                    Bouton {
+                        objectName: "secondaire"
+                        visible: nom !== ""
+                        nom: panneau.carte ? panneau.carte.secondaire : ""
+                        implicitHeight: 42
+                        onClique: panneau.refuser()
+                    }
+                }
+            }
+
             // --- le bas : quitter
             Item {
                 id: pied
@@ -509,13 +657,15 @@ Item {
         property string nom
         property string trace: ""
         property bool seulementIcone: false
+        property bool plein: false          // le bouton qui agit
+        property bool borde: false
         signal clique()
         implicitWidth: seulementIcone ? 36 : rangee.implicitWidth + 28
         implicitHeight: 36
-        radius: 18
-        color: souris.containsMouse || activeFocus ? panneau.survol : "transparent"
-        border.width: activeFocus || (panneau.contraste && souris.containsMouse) ? 2 : 0
-        border.color: panneau.accent
+        radius: height / 2
+        color: plein ? panneau.accent : souris.containsMouse || activeFocus ? panneau.survol : "transparent"
+        border.width: activeFocus || (panneau.contraste && souris.containsMouse) ? 2 : borde ? 1 : 0
+        border.color: plein ? panneau.encre : borde && !activeFocus ? panneau.trait : panneau.accent
         activeFocusOnTab: visible
         Accessible.role: Accessible.Button
         Accessible.name: nom
@@ -540,8 +690,8 @@ Item {
                 visible: !bouton.seulementIcone
                 anchors.verticalCenter: parent.verticalCenter
                 text: bouton.nom
-                font { family: panneau.police; pixelSize: 13; weight: Font.Medium }
-                color: panneau.encre
+                font { family: panneau.police; pixelSize: bouton.plein || bouton.borde ? 14 : 13; weight: Font.Medium }
+                color: bouton.plein ? panneau.surBouton : panneau.encre
             }
         }
         MouseArea {
