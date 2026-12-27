@@ -496,7 +496,7 @@ class PageDuCentre(unittest.TestCase):
     def test_discover_pour_les_applications(self):
         page = self.ouvrir(self.etat())
         from PySide6.QtWidgets import QPushButton
-        bouton = next(b for b in page.findChildren(QPushButton) if b.text() == "Ouvrir Discover")
+        bouton = next(b for b in page.findChildren(QPushButton) if b.text() == "Ouvrir la Boutique")
         bouton.click()
         self.assertEqual(self.demarrages, [("discover", "update")])
         page.close()

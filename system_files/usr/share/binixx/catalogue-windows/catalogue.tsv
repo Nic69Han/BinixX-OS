@@ -23,23 +23,23 @@ Discord	discord	Communication	flatpak	com.discordapp.Discord	Discord
 Thunderbird	thunderbird;courriel	Communication	flatpak	org.mozilla.thunderbird_esr	Thunderbird	
 Microsoft Edge	edge;navigateur;internet	Navigateur	inclus	org.mozilla.firefox	Firefox	Favoris et mots de passe s'importent depuis Edge ou Chrome (menu Firefox → Importer).
 Google Chrome	chrome;google;navigateur	Navigateur	flatpak	org.chromium.Chromium	Chromium	Même moteur que Chrome ; les extensions du Chrome Web Store s'y installent.
-Adobe Acrobat Reader	acrobat;pdf;lecteur pdf;foxit	Documents PDF	flatpak	org.kde.okular	Okular	Lit, annote et signe des PDF ; remplit les formulaires simples.
+Adobe Acrobat Reader	acrobat;pdf;lecteur pdf;foxit	Documents PDF	flatpak	org.kde.okular	Lecteur PDF	Lit, annote et signe des PDF ; remplit les formulaires simples.
 Adobe Acrobat Pro	acrobat pro;modifier pdf;fusionner pdf	Documents PDF	flatpak	com.github.jeromerobert.pdfarranger	PDF Arranger	Fusionner, trier, découper, faire pivoter des pages ; modifier le texte d'un PDF : OnlyOffice.
-Scanner de documents	numériser;scan;scanner	Documents PDF	inclus	org.kde.skanpage	Skanpage	Scanners réseau et USB reconnus automatiquement.
+Scanner de documents	numériser;scan;scanner	Documents PDF	inclus	org.kde.skanpage	Scanner	Scanners réseau et USB reconnus automatiquement.
 Imprimer en PDF	pdf;imprimante pdf;microsoft print to pdf	Documents PDF	info		Imprimante « PDF » (déjà installée)	Choisissez l'imprimante « PDF » dans la fenêtre Imprimer ; le fichier arrive dans le dossier PDF.
 Adobe Photoshop	photoshop;psd;retouche photo	Images et design	flatpak	org.gimp.GIMP	GIMP	Ouvre les .psd ; Krita convient mieux au dessin.
 Adobe Illustrator	illustrator;ai;vectoriel;logo	Images et design	flatpak	org.inkscape.Inkscape	Inkscape	Dessin vectoriel (SVG, PDF, EPS).
 Adobe Lightroom	lightroom;photos raw;retouche	Images et design	flatpak	org.darktable.Darktable	darktable	Développement de photos RAW.
 Paint	paint;dessin;mspaint	Images et design	flatpak	org.kde.kolourpaint	KolourPaint	
-Photos (Windows)	photos;visionneuse;images	Images et design	flatpak	org.kde.gwenview	Gwenview	
-Outil Capture d'écran	capture;snipping tool;impr écran	Images et design	inclus	org.kde.spectacle	Spectacle	Touche Impr. écran.
+Photos (Windows)	photos;visionneuse;images	Images et design	flatpak	org.kde.gwenview	Photos	
+Outil Capture d'écran	capture;snipping tool;impr écran	Images et design	inclus	org.kde.spectacle	Capture d'écran	Touche Impr. écran.
 Krita	krita;dessin numérique;peinture	Images et design	flatpak	org.kde.krita	Krita	
 Microsoft Publisher	publisher;plaquette;mise en page	Images et design	flatpak	net.scribus.Scribus	Scribus	Mise en page professionnelle ; ne lit pas les .pub.
 Microsoft Visio	visio;diagramme;organigramme;schéma	Images et design	flatpak	com.jgraph.drawio.desktop	draw.io	Diagrammes et organigrammes ; ouvre les .vsdx.
 Adobe Premiere Pro	premiere;montage vidéo;vidéo	Vidéo et audio	flatpak	org.kde.kdenlive	Kdenlive	Montage vidéo.
 OBS Studio	obs;enregistrer l'écran;streaming	Vidéo et audio	flatpak	com.obsproject.Studio	OBS Studio	Enregistrement de l'écran sous Wayland via PipeWire.
 VLC	vlc;lecteur vidéo	Vidéo et audio	flatpak	org.videolan.VLC	VLC	Haruna, déjà installé, lit aussi presque tout.
-Windows Media Player	media player;lecteur;vidéo;film	Vidéo et audio	flatpak	org.kde.haruna	Haruna	Lit AVI, WMV, MP4, MKV.
+Windows Media Player	media player;lecteur;vidéo;film	Vidéo et audio	flatpak	org.kde.haruna	Lecteur vidéo	Lit AVI, WMV, MP4, MKV.
 iTunes	itunes;musique;lecteur de musique	Vidéo et audio	flatpak	org.kde.elisa	Elisa	Bibliothèque musicale.
 Spotify	spotify;musique;streaming	Vidéo et audio	flatpak	com.spotify.Client	Spotify	
 Audacity	audacity;audio;enregistrement sonore	Vidéo et audio	flatpak	org.audacityteam.Audacity	Audacity	
@@ -47,21 +47,21 @@ OneDrive	onedrive;microsoft;sync	Fichiers et cloud	inclus	binixx-onedrive	OneDri
 Dropbox	dropbox	Fichiers et cloud	flatpak	com.dropbox.Client	Dropbox	
 Google Drive	google drive;drive	Fichiers et cloud	web	https://drive.google.com/	Google Drive dans le navigateur	Pas d'application officielle pour Linux.
 Nextcloud	nextcloud;partage;cloud	Fichiers et cloud	flatpak	com.nextcloud.desktopclient.nextcloud	Nextcloud	
-Explorateur de fichiers	explorateur;fichiers;dossiers	Fichiers et cloud	inclus	org.kde.dolphin	Dolphin	
-7-Zip	7zip;7-zip;zip;rar;winrar;archives;compresser	Fichiers et cloud	inclus	org.kde.ark	Ark	Zip, 7z, rar, tar… clic droit sur un fichier → Compresser.
-WinSCP	winscp;sftp;ftp	Fichiers et cloud	inclus	org.kde.dolphin	Dolphin (sftp://)	Tapez sftp://serveur dans la barre d'adresse de Dolphin.
-PuTTY	putty;ssh;terminal	Utilitaires	inclus	org.kde.konsole	Konsole	Le terminal : tapez ssh utilisateur@serveur.
+Explorateur de fichiers	explorateur;fichiers;dossiers	Fichiers et cloud	inclus	org.kde.dolphin	Fichiers	
+7-Zip	7zip;7-zip;zip;rar;winrar;archives;compresser	Fichiers et cloud	inclus	org.kde.ark	Archives ZIP	Zip, 7z, rar, tar… clic droit sur un fichier → Compresser.
+WinSCP	winscp;sftp;ftp	Fichiers et cloud	inclus	org.kde.dolphin	Fichiers (sftp://)	Tapez sftp://serveur dans la barre d'adresse de Fichiers.
+PuTTY	putty;ssh;terminal	Utilitaires	inclus	org.kde.konsole	Terminal	Tapez ssh utilisateur@serveur.
 FileZilla	filezilla;ftp	Fichiers et cloud	flatpak	org.filezillaproject.Filezilla	FileZilla	
-Bloc-notes	bloc-notes;notepad;notepad++;texte	Utilitaires	inclus	org.kde.kate	Kate	Éditeur de texte et de code.
-Calculatrice	calculatrice;calc	Utilitaires	flatpak	org.kde.kcalc	KCalc	
-Gestionnaire des tâches	gestionnaire des tâches;processus;task manager	Utilitaires	inclus	org.kde.plasma-systemmonitor	Moniteur système	Ctrl+Échap.
+Bloc-notes	bloc-notes;notepad;notepad++;texte	Utilitaires	inclus	org.kde.kate	Éditeur de texte	Pour écrire du texte ou du code.
+Calculatrice	calculatrice;calc	Utilitaires	flatpak	org.kde.kcalc	Calculatrice	
+Gestionnaire des tâches	gestionnaire des tâches;processus;task manager	Utilitaires	inclus	org.kde.plasma-systemmonitor	Gestionnaire des tâches	Ctrl+Maj+Échap, comme sous Windows.
 Pense-bêtes	sticky notes;notes;post-it;bloc notes	Utilitaires	flatpak	org.kde.klevernotes	KleverNotes	Notes en Markdown, classées en carnets.
 Bitwarden	bitwarden;mots de passe;coffre	Sécurité	flatpak	com.bitwarden.desktop	Bitwarden	
 KeePass	keepass;mots de passe;kdbx	Sécurité	flatpak	org.keepassxc.KeePassXC	KeePassXC	Ouvre les coffres .kdbx de KeePass.
 Antivirus (Defender, Norton, Kaspersky…)	antivirus;defender;norton;kaspersky;avast;malware	Sécurité	info		Aucun antivirus à installer	Système en lecture seule, applications isolées, pare-feu actif. Pour analyser un fichier reçu : ClamTk.
 TeamViewer	teamviewer;assistance;bureau à distance;prise en main	Accès à distance	flatpak	com.rustdesk.RustDesk	RustDesk	TeamViewer n'existe pas en Flatpak : RustDesk (libre) ou AnyDesk font la même chose.
 AnyDesk	anydesk;bureau à distance	Accès à distance	flatpak	com.anydesk.Anydesk	AnyDesk	
-Bureau à distance Windows (RDP)	rdp;mstsc;bureau à distance;connexion bureau	Accès à distance	flatpak	org.remmina.Remmina	Remmina	Se connecte aux postes et serveurs Windows.
+Bureau à distance Windows (RDP)	rdp;mstsc;bureau à distance;connexion bureau	Accès à distance	flatpak	org.remmina.Remmina	Bureau à distance	Se connecte aux postes et serveurs Windows.
 VPN d'entreprise	vpn;cisco;anyconnect;openvpn;wireguard	Accès à distance	inclus	systemsettings	Configuration du système → Réseaux	Prend en charge OpenVPN, WireGuard, L2TP, SSTP et IPsec.
 Visual Studio Code	vscode;code;programmation;développement	Développement	flatpak	com.visualstudio.code	Visual Studio Code	
 Git (GitHub Desktop)	git;github;gitlab	Développement	flatpak	io.github.shiftey.Desktop	GitHub Desktop	
