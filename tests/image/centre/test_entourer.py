@@ -96,6 +96,10 @@ class LaFenetre(unittest.TestCase):
         self.f.lu(FACTURE)
         self.assertEqual(self.noms(), ["Copier le texte", "Ouvrir exemple.fr", "Écrire à contact@exemple.fr", "Copier l'image",
                                        "Enregistrer l'image", "Chercher sur Internet"])
+        self.assertEqual(self.f.panneau.findChildren(entourer_fenetre.QLabel), [])     # des boutons, pas d'explications
+        for bouton in self.f.choix:     # chacun entier dans le panneau, avec la place de son texte
+            self.assertTrue(self.f.panneau.rect().contains(bouton.geometry()), bouton.accessibleName())
+            self.assertGreaterEqual(bouton.height(), bouton.sizeHint().height())
         self.assertTrue(self.f.rect().contains(self.f.panneau.geometry()))
         with mock.patch.object(entourer, "copier", return_value=True) as copier:
             QTest.keyClick(self.f.choix[0], Qt.Key_Return)

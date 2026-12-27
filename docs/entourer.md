@@ -8,7 +8,7 @@ souris, et BinixX OS propose quoi en faire.
 - **Copier l'image**, ou **l'enregistrer** dans Images, « Captures d'écran ».
 - **Chercher sur Internet** : Firefox cherche ce texte avec le moteur que vous y avez choisi.
 
-Au clavier : Entrée prend tout l'écran, puis choisit le premier bouton ; les flèches passent aux suivants ; Échap revient, puis quitte.
+Pas d'explications dans la fenêtre : seulement les boutons, et « Pas de texte ici » quand il n'y en a pas. Au clavier : Entrée prend tout l'écran, puis choisit le premier bouton ; les flèches passent aux suivants ; Échap revient, puis quitte.
 Le geste s'ajoute à ceux qui existent : Windows + Maj + S et Impr. écran ne changent pas. Windows + Maj + T est la touche de
 « l'Extracteur de texte » de Windows.
 

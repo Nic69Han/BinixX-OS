@@ -20,7 +20,7 @@ LARGEUR_PANNEAU = 310
 MARGE = 10                  # on entoure rarement au plus près : un peu d'air autour du tracé
 PETIT = 14                  # en dessous, c'est un clic, pas un tracé
 MERCI_MS = 1500
-AIDE = "Entourez quelque chose à l'écran   ·   Entrée : tout l'écran   ·   Échap : quitter"
+AIDE = "Entourez quelque chose   ·   Échap pour quitter"
 
 
 def pour_la_lecture(image):
@@ -50,14 +50,13 @@ def en_png(image):
 
 
 def style(sombre):
-    fond, encre, doux, survol = (("#1E1F29", "#F2F4FA", "#B4B8C5", "rgba(255,255,255,0.09)") if sombre else
-                                 ("#F9FAFE", "#0F172A", "#475569", "rgba(15,23,42,0.07)"))
+    fond, encre, survol = (("#1E1F29", "#F2F4FA", "rgba(255,255,255,0.09)") if sombre else
+                                 ("#F9FAFE", "#0F172A", "rgba(15,23,42,0.07)"))
     plein, sur_plein = ("#4CC2FF", "#0B1220") if sombre else (theme.BLUE, "#FFFFFF")
     return f"""
 QFrame#panneau {{ background: {fond}; border-radius: 22px; }}
 QFrame#panneau QLabel {{ color: {encre}; background: transparent; }}
 QLabel#lu {{ font-size: 11pt; font-weight: 600; }}
-QLabel#discret {{ color: {doux}; font-size: 9pt; }}
 QPushButton#choix {{ color: {encre}; background: transparent; border: 2px solid transparent; border-radius: 14px; padding: 8px 12px;
                      text-align: left; font-size: 10.5pt; outline: none; }}
 QPushButton#choix:hover {{ background: {survol}; }}
@@ -93,7 +92,7 @@ class Fenetre(QWidget):
         ombre = QGraphicsDropShadowEffect(self.panneau, blurRadius=44, xOffset=0, yOffset=12, color=QColor(0, 0, 0, 120))
         self.panneau.setGraphicsEffect(ombre)
         self.colonne = QVBoxLayout(self.panneau)
-        self.colonne.setContentsMargins(14, 18, 14, 14)
+        self.colonne.setContentsMargins(14, 14, 14, 14)
         self.colonne.setSpacing(3)
         self.panneau.hide()
 
@@ -229,30 +228,27 @@ class Fenetre(QWidget):
         recherche = entourer.commande_recherche(self.texte)
         if recherche:
             choix.append(("search", "Chercher sur Internet", lambda: self.partir(launch._start(recherche), "Firefox cherche ce texte.")))
-        self.montrer(entourer.apercu(self.texte) or "Une image, sans texte lisible.", choix,
-                     "Lu sur ce PC, rien n'est envoyé." if self.texte else "")
+        self.montrer("" if self.texte else "Pas de texte ici", choix)
 
     # --- proposer ------------------------------------------------------------------------------------------------
 
-    def montrer(self, titre, choix, discret=""):
+    def montrer(self, titre, choix):
+        """Les boutons, sans phrase d'explication ; un titre seulement quand il apprend quelque chose."""
         while self.colonne.count():
             ancien = self.colonne.takeAt(0).widget()
             if ancien is not None:
                 ancien.hide()
                 ancien.setParent(None)
                 ancien.deleteLater()
-        haut = QLabel(titre)
-        haut.setObjectName("lu")
-        haut.setTextFormat(Qt.PlainText)
-        haut.setWordWrap(True)
-        self.colonne.addWidget(haut)
-        if discret:
-            bas = QLabel(discret)
-            bas.setObjectName("discret")
-            self.colonne.addWidget(bas)
+        if titre:
+            haut = QLabel(titre)
+            haut.setObjectName("lu")
+            haut.setTextFormat(Qt.PlainText)
+            haut.setWordWrap(True)
+            self.colonne.addWidget(haut)
         self.choix = []
         for i, (icone, nom, action) in enumerate(choix):
-            if i == 0:
+            if i == 0 and titre:
                 self.colonne.addSpacing(10)
             bouton = QPushButton()
             bouton.setObjectName("choix")
@@ -279,7 +275,8 @@ class Fenetre(QWidget):
         """À droite de la zone, sinon à gauche, sinon par-dessus : toujours entier à l'écran."""
         self.colonne.invalidate()
         self.colonne.activate()
-        hauteur = max(56, self.colonne.totalHeightForWidth(LARGEUR_PANNEAU))
+        # sans texte sur plusieurs lignes, Qt ne calcule pas de hauteur pour une largeur (-1)
+        hauteur = max(self.colonne.totalHeightForWidth(LARGEUR_PANNEAU), self.colonne.totalMinimumSize().height())
         self.panneau.setFixedHeight(hauteur)
         z, l, bord = self.zone, LARGEUR_PANNEAU, 16
         if z.right() + bord + l <= self.width() - bord:
@@ -294,10 +291,10 @@ class Fenetre(QWidget):
     # --- agir ----------------------------------------------------------------------------------------------------
 
     def copier_texte(self):
-        self.partir(self.dans_le_presse_papiers(self.texte), "Texte copié. Collez-le avec Ctrl + V.")
+        self.partir(self.dans_le_presse_papiers(self.texte), "Texte copié")
 
     def copier_image(self):
-        self.partir(self.dans_le_presse_papiers(self.image), "Image copiée. Collez-la avec Ctrl + V.")
+        self.partir(self.dans_le_presse_papiers(self.image), "Image copiée")
 
     def dans_le_presse_papiers(self, quoi):
         return entourer.copier(quoi) if isinstance(quoi, str) else entourer.copier(en_png(quoi), "image/png")
@@ -307,7 +304,7 @@ class Fenetre(QWidget):
             chemin = entourer.nouveau_fichier()
         except OSError:
             chemin = ""
-        self.partir(bool(chemin) and self.image.save(chemin, "PNG"), f"Enregistrée dans Images, « {entourer.IMAGES} ».")
+        self.partir(bool(chemin) and self.image.save(chemin, "PNG"), "Enregistrée dans Images")
 
     def partir(self, reussi, message):
         """Dit ce qui a été fait, puis s'efface. En cas d'échec, la zone reste là : on peut choisir autre chose."""

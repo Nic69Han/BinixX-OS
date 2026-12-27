@@ -80,11 +80,6 @@ def commande_recherche(texte):
     return ["firefox", "--search", question] if question else []
 
 
-def apercu(texte, longueur=64):
-    court = " ".join(texte.split())
-    return court if len(court) <= longueur else court[:longueur].rsplit(" ", 1)[0] + "…"
-
-
 def nouveau_fichier(maintenant=None, dossier=None):
     """Où enregistrer l'image entourée, dans Images/Captures d'écran, sans jamais écraser un fichier."""
     if dossier is None:

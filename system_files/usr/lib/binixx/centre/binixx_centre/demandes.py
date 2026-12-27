@@ -181,7 +181,7 @@ def _couleurs(cle, mot):
         if actuelle is not None and actuelle.cle == cle:
             return _reponse(f"Le bureau est déjà en couleurs {mot}.")
         return _reponse(f"Passer tout le bureau en couleurs {mot} ?", f"Passer en {'sombre' if cle == 'nuit' else 'clair'}",
-                        ("ambiance", cle), "L'écran peut mettre quelques secondes à changer.")
+                        ("ambiance", cle))
     return preparer
 
 
@@ -191,8 +191,7 @@ def _texte(voulu):
         cible = min(200, actuel + 25) if voulu is None else voulu
         if cible == actuel:
             return _reponse("Le texte est déjà à sa taille normale." if voulu else "Le texte est déjà au plus grand.")
-        return _reponse(f"Passer le texte de {actuel} % à {cible} % ?", "Agrandir" if cible > actuel else "Remettre", ("texte", cible),
-                        "Les fenêtres déjà ouvertes changent quand on les rouvre.")
+        return _reponse(f"Passer le texte de {actuel} % à {cible} % ?", "Agrandir" if cible > actuel else "Remettre", ("texte", cible))
     return preparer
 
 
@@ -206,8 +205,7 @@ def _barre(position):
 
 def _silence(run, maintenant=None):
     fin = (maintenant or datetime.datetime.now()) + datetime.timedelta(hours=HEURES_DE_SILENCE)
-    return _reponse(f"Couper les notifications jusqu'à {fin:%H h %M} ?", "Couper", ("silence", HEURES_DE_SILENCE),
-                    "Elles restent dans la liste : vous les retrouverez après.")
+    return _reponse(f"Couper les notifications jusqu'à {fin:%H h %M} ?", "Couper", ("silence", HEURES_DE_SILENCE))
 
 
 def _silence_fin(run):
@@ -263,7 +261,7 @@ def _imprimante(run):
     if travaux:
         nombre = len(travaux)
         return _reponse(f"J'ai trouvé : {'une impression attend' if nombre == 1 else f'{nombre} impressions attendent'}. La plus ancienne "
-                        "bloque peut-être les autres.", "La retirer", ("impression", travaux[0]), "Le document lui-même n'est pas effacé.")
+                        "bloque peut-être les autres.", "La retirer", ("impression", travaux[0]))
     if re.search(r"^printer \S+ disabled", liste, re.MULTILINE):
         return _reponse("J'ai trouvé : l'imprimante est en pause.", "Ouvrir les imprimantes", VOIR_LES_IMPRIMANTES)
     return _reponse("Rien n'est bloqué côté PC. L'imprimante est-elle allumée, avec du papier et sur le même réseau ?",
@@ -274,8 +272,7 @@ def _lent(run):
     trouvee = plus_lourde()
     phrase = (f"L'application la plus lourde est {trouvee[0]} : {f'{trouvee[1]:.1f}'.replace('.', ',')} Go de mémoire."
               if trouvee and trouvee[1] >= 0.1 else "Aucune application ne pèse lourd en ce moment.")
-    return _reponse(phrase, "Voir ce qui tourne", ("ouvrir", "app", "org.kde.plasma-systemmonitor"),
-                    "Rien n'est fermé : enregistrez votre travail, puis fermez ce qui ne sert pas.")
+    return _reponse(phrase, "Voir ce qui tourne", ("ouvrir", "app", "org.kde.plasma-systemmonitor"))
 
 
 PREPARER = {
