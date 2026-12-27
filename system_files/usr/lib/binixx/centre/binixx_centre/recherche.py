@@ -156,15 +156,13 @@ def chercher_applications(mots, liste):
         note = noter(mots, lanceur["nom"], [lanceur["generique"]],
                      " ".join([*lanceur["mots"], lanceur["id"], lanceur["commentaire"]]))
         if note:
-            resultats.append(Resultat("Applications", lanceur["nom"], lanceur["generique"] or lanceur["commentaire"],
-                                      lanceur["icone"], ("lanceur", lanceur["chemin"]), note))
+            resultats.append(Resultat("Applications", lanceur["nom"], "", lanceur["icone"], ("lanceur", lanceur["chemin"]), note))
     return resultats
 
 
 # --- réglages, logiciels Windows, aide, fichiers -----------------------------------------------------------------
 
-ACTIONS_REGLAGES = {"kcm": "kcm", "page": "centre", "app": "app", "flatpak": "flatpak", "discover": "discover",
-                    "info": "info"}
+ACTIONS_REGLAGES = {"kcm": "kcm", "page": "centre", "app": "app", "flatpak": "flatpak", "discover": "discover"}
 
 
 def action_du_reglage(reglage):
@@ -179,7 +177,7 @@ def chercher_reglages(mots, reglages):
     for reglage in reglages:
         note = noter(mots, reglage.nom, reglage.alias, reglage.explication + " " + reglage.categorie)
         if note:
-            resultats.append(Resultat("Réglages", reglage.nom, f"{reglage.categorie} : {reglage.explication}",
+            resultats.append(Resultat("Réglages", reglage.nom, reglage.categorie,
                                       ":" + reglage.icone, action_du_reglage(reglage), note))
     return resultats
 
@@ -195,7 +193,7 @@ def chercher_logiciels(mots, entrees, requete, installees=frozenset(), fournies=
         resultat_action = ("executer", *action) if action and entree.type == "inclus" else ("centre", "catalogue",
                                                                                           requete.strip())
         resultats.append(Resultat("Logiciels Windows", entree.windows,
-                                  f"Sous BinixX OS : {entree.remplacant}" if entree.remplacant else entree.remarque,
+                                  entree.remplacant,
                                   ":" + catalogue.icone_de(entree.categorie), resultat_action, note))
     return resultats
 
@@ -206,7 +204,7 @@ def chercher_aide(mots, sujets):
     for titre, texte in sujets:
         note = noter(mots, titre, (), texte)
         if note:
-            resultats.append(Resultat("Aide", titre, texte, ":life-buoy", ("centre", "aide", ""), note))
+            resultats.append(Resultat("Aide", titre, "", ":life-buoy", ("centre", "aide", ""), note))
     return resultats
 
 

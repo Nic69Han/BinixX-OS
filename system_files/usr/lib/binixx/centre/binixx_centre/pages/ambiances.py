@@ -76,63 +76,34 @@ class Page(QWidget):
         retour.setCursor(Qt.PointingHandCursor)
         retour.clicked.connect(lambda: centre.show_page("parametres"))
         page.addWidget(retour, 0, Qt.AlignLeft)
-        page.addWidget(widgets.entete(
-            "Ambiances", "Changez l'allure de tout le bureau en un clic : couleurs, icônes et fenêtres. "
-                         "Un autre clic suffit pour changer d'avis.", ICONE, ACCENT))
+        page.addWidget(widgets.entete("Ambiances", ICONE, ACCENT))
 
-        page.addWidget(widgets.section("Choisir une allure", ACCENT))
         self.etat = QLabel("")
         self.etat.setWordWrap(True)
         self.etat.setObjectName("etatAmbiance")
         page.addWidget(self.etat)
         for ambiance in ambiances.AMBIANCES:
-            apercu = Apercu(ambiance)
-            corps = QWidget()
-            colonne = QVBoxLayout(corps)
-            colonne.setContentsMargins(0, 0, 0, 0)
-            colonne.setSpacing(8)
-            description = QLabel(ambiance.texte)
-            description.setWordWrap(True)
-            colonne.addWidget(description)
-            colonne.addWidget(apercu, 0, Qt.AlignLeft)
-            carte = widgets.carte(ambiance.titre, "", "Choisir", lambda _=False, c=ambiance.cle: self.choisir(c),
-                                  icone=ICONES[ambiance.cle], couleurs=ACCENT, corps=corps)
-            carte.apercu = apercu
-            self.cartes[ambiance.cle] = carte
-            page.addWidget(carte)
+            self.cartes[ambiance.cle] = widgets.Choix(ambiance.titre, Apercu(ambiance), "Choisir",
+                                                      lambda _=False, c=ambiance.cle: self.choisir(c))
+        page.addWidget(widgets.Grille(list(self.cartes.values()), colonnes=3, largeur_min=240))
         self.auto = widgets.carte(
-            "Aube le jour, Nuit le soir", "Le bureau passe tout seul en Nuit au coucher du soleil et revient en Aube au lever, "
-                                          "quand vous ne vous en servez pas pendant quelques secondes. Choisir une allure "
-                                          "ci-dessus coupe la bascule.",
-            "Activer", self.basculer_auto, icone="clock", couleurs=ACCENT)
+            "Aube le jour, Nuit le soir", "", "Activer", self.basculer_auto, icone="clock", couleurs=ACCENT)
         page.addWidget(self.auto)
-        page.addWidget(widgets.discret(
-            "Le fond d'écran, lui, suit l'heure : le marcheur avance et le ciel change du matin au soir."))
 
-        page.addWidget(widgets.section("Plus grand", ACCENT))
         self.grand = widgets.carte(
-            "Grand texte", "Le texte du bureau et des applications à 130 % et un pointeur de souris plus gros. Se combine "
-                           "avec n'importe quelle allure ; pour une autre taille de texte, voir « Taille du texte ».",
-            "Activer", self.basculer_grand_texte, icone="type", couleurs=ACCENT)
+            "Grand texte et grand pointeur", "", "Activer", self.basculer_grand_texte, icone="type", couleurs=ACCENT)
         page.addWidget(self.grand)
 
-        page.addWidget(widgets.section("PC léger", ACCENT))
         conseille = leger.conseille()
         self.leger = widgets.carte(
-            "Profil léger", "Coupe le flou et les animations du bureau : il demande moins de mémoire et de puissance à dessiner. "
-                            "Les couleurs, les icônes et la disposition ne changent pas ; un autre clic remet les effets.",
-            "Activer", self.basculer_leger, icone="battery", couleurs=ACCENT,
-            avant="Conseillé pour ce PC : sa mémoire vive est limitée" if conseille else None)
+            "Bureau sans flou ni animations", "", "Activer", self.basculer_leger, icone="battery", couleurs=ACCENT,
+            avant="Conseillé pour ce PC" if conseille else None)
         page.addWidget(self.leger)
         page.addWidget(widgets.carte(
-            "Une suite bureautique plus légère", "LibreOffice demande moins de mémoire qu'OnlyOffice, livré avec BinixX OS. "
-                                                  "Il lit et écrit aussi les fichiers Word, Excel et PowerPoint.",
-            "Voir LibreOffice", self.voir_libreoffice, icone="file-text", couleurs=ACCENT))
+            "Une suite bureautique plus légère", "", "Voir LibreOffice", self.voir_libreoffice, icone="file-text", couleurs=ACCENT))
 
-        page.addWidget(widgets.section("Aller plus loin", ACCENT))
         page.addWidget(widgets.carte(
-            "Couleurs, icônes et pointeur", "Choisir un schéma de couleurs, une couleur d'accentuation, un autre thème "
-                                            "d'icônes ou de pointeur.", "Ouvrir", lambda: self.ouvrir("kcm_colors"),
+            "Couleurs, icônes et pointeur", "", "Ouvrir", lambda: self.ouvrir("kcm_colors"),
             icone="sliders", couleurs=theme.ACCENTS["indigo"]))
         page.addStretch(1)
         widgets.remplir(self, contenu)
@@ -145,17 +116,19 @@ class Page(QWidget):
     def occupe(self, message):
         """Un instant : message affiché et boutons grisés pendant que Plasma change le bureau."""
         self.etat.setText(message)
+        self.etat.show()
         for carte in list(self.cartes.values()) + [self.auto, self.grand]:
             carte.bouton.setEnabled(False)
         QApplication.processEvents()
 
-    def actualiser(self, message=None):
+    def actualiser(self, message=""):
+        """`message` : seulement quand un changement a échoué ; sinon la maquette cerclée et les boutons disent où l'on en est."""
         courante = ambiances.ambiance_actuelle()
         auto = ambiances.bascule_auto_active()
         for cle, carte in self.cartes.items():
             actif = courante is not None and courante.cle == cle
             # Avec la bascule, l'allure du moment peut être choisie quand même : c'est la garder (et couper la bascule)
-            carte.bouton.setText(("Garder celle-ci" if auto else "En place") if actif else "Choisir")
+            carte.nommer(("Garder celle-ci" if auto else "En place") if actif else "Choisir")
             carte.bouton.setEnabled(not actif or auto)
             carte.apercu.actif = actif
             carte.apercu.update()
@@ -166,36 +139,28 @@ class Page(QWidget):
         self.grand.bouton.setEnabled(True)
         self.leger.bouton.setText("Désactiver" if leger.actif() else "Activer")
         self.leger.bouton.setEnabled(True)
-        if message is None:
-            message = (f"Ambiance en place : {courante.titre}." if courante is not None
-                       else "Le bureau utilise des couleurs personnalisées : choisissez une ambiance pour les remplacer.")
-            if auto:
-                message += " Elle change toute seule : Aube le jour, Nuit le soir."
-            if grand:
-                message += " « Grand texte » est activé."
-            if leger.actif():
-                message += " Le profil léger est activé."
-        self.etat.setText(message)
+        self.etat.setText(message or "")
+        self.etat.setVisible(bool(message))
 
     def choisir(self, cle):
-        self.occupe("Un instant, l'ambiance se met en place…")
+        self.occupe("Un instant…")
         QGuiApplication.setOverrideCursor(Qt.WaitCursor)
         try:
-            _, message = ambiances.appliquer(cle)
+            reussi, message = ambiances.appliquer(cle)
         finally:
             QGuiApplication.restoreOverrideCursor()
-        self.actualiser(message)
+        self.actualiser("" if reussi else message)
 
     def basculer_auto(self):
         activer = not ambiances.bascule_auto_active()
-        self.occupe("Un instant, l'ambiance de l'heure se met en place…" if activer else "Un instant…")
+        self.occupe("Un instant…")
         QGuiApplication.setOverrideCursor(Qt.WaitCursor)
         try:
             action = ambiances.activer_bascule_auto if activer else ambiances.desactiver_bascule_auto
-            _, message = action()
+            reussi, message = action()
         finally:
             QGuiApplication.restoreOverrideCursor()
-        self.actualiser(message)
+        self.actualiser("" if reussi else message)
 
     def basculer_grand_texte(self):
         activer = not ambiances.grand_texte_actif()
@@ -203,22 +168,22 @@ class Page(QWidget):
         QGuiApplication.setOverrideCursor(Qt.WaitCursor)
         try:
             action = ambiances.activer_grand_texte if activer else ambiances.desactiver_grand_texte
-            _, message = action()
+            reussi, message = action()
         finally:
             QGuiApplication.restoreOverrideCursor()
-        self.actualiser(message)
+        self.actualiser("" if reussi else message)
 
     def basculer_leger(self):
         activer = not leger.actif()
         self.occupe("Un instant…")
         QGuiApplication.setOverrideCursor(Qt.WaitCursor)
         try:
-            _, message = (leger.activer if activer else leger.desactiver)()
+            reussi, message = (leger.activer if activer else leger.desactiver)()
             # Le flou vient de s'arrêter ou de reprendre : les menus (Kvantum) deviennent pleins ou en verre
             ambiances.synchroniser_kvantum()
         finally:
             QGuiApplication.restoreOverrideCursor()
-        self.actualiser(message)
+        self.actualiser("" if reussi else message)
 
     def voir_libreoffice(self):
         self.centre.show_page("catalogue")

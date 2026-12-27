@@ -15,18 +15,6 @@ PREMIER_DEMARRAGE = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.ex
                                  "binixx", "accueil-vu")
 
 
-def nom_du_systeme():
-    """« BinixX OS 44 » d'après /etc/os-release (PRETTY_NAME sans guillemets)."""
-    try:
-        with open("/etc/os-release", encoding="utf-8") as fichier:
-            for ligne in fichier:
-                if ligne.startswith("PRETTY_NAME="):
-                    return ligne.split("=", 1)[1].strip().strip('"')
-    except OSError:
-        pass
-    return "BinixX OS"
-
-
 class Centre(QWidget):
     def __init__(self, options=None):
         super().__init__()
@@ -59,11 +47,8 @@ class Centre(QWidget):
         logo.setPixmap(QIcon.fromTheme("binixx").pixmap(QSize(56, 56)))
         titre = QLabel("BinixX OS")
         titre.setObjectName("sidebarTitle")
-        sous_titre = QLabel(nom_du_systeme())
-        sous_titre.setObjectName("sidebarSubtitle")
         colonne.addWidget(logo)
         colonne.addWidget(titre)
-        colonne.addWidget(sous_titre)
         colonne.addSpacing(18)
 
         self.pile = QStackedWidget()

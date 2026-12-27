@@ -317,6 +317,10 @@ after-auto-rollback)
 retour-aube)
     run_module_checks retour-aube
     ;;
+entourer-page | entourer-copie)
+    # Entourer à l'écran : une page de test ouverte, puis le texte retrouvé dans le presse-papiers (checks.d/96-entourer.sh)
+    run_module_checks "${PHASE}"
+    ;;
 explorateur)
     run_module_checks explorateur
     ;;

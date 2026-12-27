@@ -24,18 +24,14 @@ AUTHENTIFICATION_ANNULEE = (126, 127)  # pkexec : fenêtre fermée ou refusée
 
 # Ce que dit la carte « Mises à jour » dans chaque situation : (message, texte du bouton ; None = pas de bouton)
 SITUATIONS = {
-    "inconnu": ("L'état des mises à jour n'a pas pu être lu. Ce PC ne démarre peut-être pas depuis une image BinixX OS.",
-                None),
-    "repos": ("BinixX OS se met à jour tout seul, en arrière-plan : la nouvelle version s'applique au redémarrage "
-              "suivant. Vous pouvez aussi vérifier maintenant.", "Rechercher des mises à jour"),
-    "verification": ("Recherche en cours…", None),
-    "a_jour": ("Votre PC est à jour.", "Rechercher à nouveau"),
-    "disponible": ("Une nouvelle version est disponible.", "Installer maintenant"),
-    "installation": ("Téléchargement en cours. Vous pouvez continuer à travailler : le PC ne redémarre pas tout seul.",
-                     None),
-    "prete": ("Une mise à jour est prête. Redémarrez le PC pour l'appliquer.", "Redémarrer maintenant"),
-    "retour": ("C'est fait : la version précédente reviendra au prochain redémarrage. Vos documents et vos réglages "
-               "ne changent pas.", "Redémarrer maintenant"),
+    "inconnu": ("État illisible", None),
+    "repos": ("", "Rechercher des mises à jour"),
+    "verification": ("Recherche…", None),
+    "a_jour": ("✓ À jour", "Rechercher à nouveau"),
+    "disponible": ("Nouvelle version", "Installer maintenant"),
+    "installation": ("Téléchargement…", None),
+    "prete": ("Mise à jour prête", "Redémarrer maintenant"),
+    "retour": ("Version précédente prête", "Redémarrer maintenant"),
     "inconnue": ("", "Rechercher à nouveau"),   # la recherche n'a pas abouti : le message dit pourquoi
     "echec": ("", "Réessayer"),
 }
@@ -57,12 +53,9 @@ class Page(QWidget):
         retour.setCursor(Qt.PointingHandCursor)
         retour.clicked.connect(lambda: centre.show_page("parametres"))
         page.addWidget(retour, 0, Qt.AlignLeft)
-        page.addWidget(widgets.entete(
-            "Mises à jour", "La version de BinixX OS installée sur ce PC, ce qui est prêt à s'appliquer, et la "
-                            "possibilité de revenir en arrière.", ICONE, ACCENT))
+        page.addWidget(widgets.entete("Mises à jour", ICONE, ACCENT))
 
-        page.addWidget(widgets.section("Ce PC", ACCENT))
-        self.version = QLabel("Lecture de l'état du système…")
+        self.version = QLabel("…")
         self.version.setWordWrap(True)
         self.version.setTextFormat(Qt.RichText)
         self.carte_version = widgets.carte("Version installée", "", icone="package", couleurs=ACCENT, corps=self.version)
@@ -83,11 +76,8 @@ class Page(QWidget):
         self.bouton_retour = self.carte_precedente.bouton
         page.addWidget(self.carte_precedente)
 
-        page.addWidget(widgets.section("Applications", ACCENT))
         page.addWidget(widgets.carte(
-            "Mises à jour des applications",
-            "Les applications (navigateur, bureautique, jeux…) se mettent à jour séparément, chaque jour. La Boutique "
-            "montre celles qui attendent.", "Ouvrir la Boutique", lambda: launch.open_discover_mode("update"),
+            "Mises à jour des applications", "", "Ouvrir la Boutique", lambda: launch.open_discover_mode("update"),
             icone="download", couleurs=ACCENT))
         page.addStretch(1)
         widgets.remplir(self, contenu)
@@ -107,18 +97,18 @@ class Page(QWidget):
         """Met à jour les cartes d'après `self.donnees`, `self.mode` et `self.verification`."""
         donnees = self.donnees
         if donnees is None:
-            self.version.setText("Version inconnue.")
+            self.version.setText("Inconnue")
         else:
             installee = donnees["installee"]
             ligne = f"<b>{installee['version'] or 'Version inconnue'}</b>"
             if installee["date"]:
-                ligne += f", mise à jour du {installee['date']}"
-            self.version.setText(f"{ligne}<br><span style='color: gray;'>{donnees['canal']}.</span>")
+                ligne += f"  ·  {installee['date']}"
+            self.version.setText(f"{ligne}  ·  {donnees['canal']}")
         message, bouton = SITUATIONS[self.mode]
         if self.mode == "disponible" and self.verification and self.verification.get("taille"):
-            message += f" Environ {misesajour.taille_lisible(self.verification['taille'])} à télécharger."
+            message += f"  ·  {misesajour.taille_lisible(self.verification['taille'])}"
         if self.mode == "prete" and donnees and donnees["prete"] and donnees["prete"]["version"]:
-            message = f"La version {donnees['prete']['version']} est prête. Redémarrez le PC pour l'appliquer."
+            message = f"Version {donnees['prete']['version']} prête"
         if self.detail and self.mode in ("inconnue", "echec"):
             message = self.detail
         self.message.setText(message)
@@ -129,10 +119,7 @@ class Page(QWidget):
         precedente = donnees["precedente"] if donnees else None
         self.carte_precedente.setVisible(precedente is not None)
         if precedente is not None:
-            quand = f" ({precedente['date']})" if precedente["date"] else ""
-            self.precedente.setText(
-                f"Si une mise à jour pose problème, vous pouvez remettre la version <b>{precedente['version'] or 'précédente'}"
-                f"</b>{quand}. Vos documents et vos réglages ne changent pas ; il faudra redémarrer le PC.")
+            self.precedente.setText("  ·  ".join(x for x in (precedente["version"], precedente["date"]) if x))
         self.bouton_retour.setEnabled(not self.occupe() and self.mode not in ("retour", "installation"))
 
     # --- commandes ---------------------------------------------------------------------------------------------
@@ -196,7 +183,7 @@ class Page(QWidget):
         except ValueError:
             reponse = None
         if reponse is None:
-            self.mode, self.detail = "echec", "La recherche n'a pas pu être faite. Réessayez dans un instant."
+            self.mode, self.detail = "echec", "La recherche n'a pas pu être faite."
         else:
             self.donnees = reponse
             self.verification = reponse.get("verification") or {}
@@ -223,7 +210,7 @@ class Page(QWidget):
             self.mode = "disponible"
         else:
             self.mode = "echec"
-            self.detail = f"La mise à jour n'a pas pu être téléchargée (code {code}). Rien n'a changé sur ce PC."
+            self.detail = f"La mise à jour n'a pas pu être téléchargée (code {code})."
         self.afficher()
 
     def revenir(self):
@@ -234,7 +221,7 @@ class Page(QWidget):
             self, "Revenir à la version précédente",
             f"Remettre la version {precedente['version'] or 'précédente'}"
             + (f" ({precedente['date']})" if precedente["date"] else "")
-            + " ?\n\nVos documents et vos réglages ne changent pas. Le PC devra redémarrer pour terminer.",
+            + " ?",
             QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
         if reponse != QMessageBox.Yes:
             return
@@ -250,7 +237,7 @@ class Page(QWidget):
         self.mode = "repos"
         if code not in AUTHENTIFICATION_ANNULEE:
             self.mode = "echec"
-            self.detail = f"Le retour à la version précédente n'a pas pu être fait (code {code}). Rien n'a changé."
+            self.detail = f"Le retour à la version précédente n'a pas pu être fait (code {code})."
         self.afficher()
 
     def lire_l_etat_apres_action(self, mode):

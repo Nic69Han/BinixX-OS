@@ -14,26 +14,12 @@ CATEGORIE = "Jeux"
 PROTONDB = "https://www.protondb.com/"
 
 
-def texte_cartes(cartes, via_switcheroo, variante=""):
-    """Phrase qui décrit les cartes graphiques du PC et dit comment choisir celle d'un jeu."""
-    if not cartes:
-        return "La carte graphique de ce PC n'a pas pu être identifiée."
+def texte_cartes(cartes, variante=""):
+    """Le nom des cartes graphiques du PC, et s'il manque le pilote officiel d'une carte NVIDIA."""
     noms = [carte["nom"] for carte in cartes]
-    if len(cartes) == 1:
-        texte = f"Carte graphique : {noms[0]}."
-    else:
-        defaut = next((c["nom"] for c in cartes if c["defaut"]), None)
-        texte = "Ce PC a plusieurs cartes graphiques : " + " ; ".join(noms) + "."
-        if defaut:
-            texte += f" Par défaut, {defaut} est utilisée (elle économise la batterie)."
-        if via_switcheroo:
-            texte += (" Pour lancer un jeu avec la carte la plus puissante : clic droit sur son icône, puis "
-                      "« Lancer avec la carte graphique dédiée ».")
-    if any("nvidia" in nom.lower() for nom in noms) and variante != "nvidia":
-        texte += (" Les pilotes libres suffisent à la bureautique et à beaucoup de jeux ; pour les jeux 3D "
-                  "exigeants, un administrateur peut choisir la variante NVIDIA de BinixX OS (pilotes officiels, "
-                  "encore expérimentale).")
-    return texte
+    if variante != "nvidia" and any("nvidia" in nom.lower() for nom in noms):
+        noms.append("sans pilote NVIDIA")
+    return "  ·  ".join(noms) or "Non identifiée"
 
 
 def variante():
@@ -63,34 +49,30 @@ class Page(QWidget):
         fournies = catalogue.fournies()
 
         contenu, page = widgets.page_de_cartes()
-        page.addWidget(widgets.entete(
-            "Jeux", "BinixX OS fait tourner beaucoup de jeux Windows grâce à Proton, intégré à Steam. Rien n'est "
-                    "installé d'office : choisissez la boutique que vous utilisiez.", ICONE, ACCENT))
+        page.addWidget(widgets.entete("Jeux", ICONE, ACCENT))
 
-        page.addWidget(widgets.section("Mes boutiques et mes outils", ACCENT))
+        page.addWidget(widgets.section("Mes boutiques", ACCENT))
         if self.erreur:
             page.addWidget(QLabel(f"Le catalogue n'a pas pu être lu : {self.erreur}"))
         for remplacant in catalogue.remplacants(entrees, CATEGORIE):
-            badge, bouton, action = catalogue.etat(remplacant.entree, installees, fournies)
+            _, bouton, action = catalogue.etat(remplacant.entree, installees, fournies)
+            autres = [w for w in remplacant.remplace
+                      if " : " not in w and catalogue.normaliser(w) not in catalogue.normaliser(remplacant.nom)]
+            details = "Remplace " + ", ".join(autres) if autres else ""
             carte = widgets.carte(
-                f"{remplacant.nom}   <span style='font-weight:400; font-size:9pt;'>· {badge}</span>",
-                remplacant.entree.remarque, bouton, (lambda _=False, a=action: launch.executer(a)) if action else None,
-                details="Remplace : " + ", ".join(remplacant.remplace), icone=ICONE, couleurs=ACCENT)
+                remplacant.nom, "", bouton, (lambda _=False, a=action: launch.executer(a)) if action else None,
+                details=details, icone=ICONE, couleurs=ACCENT)
             self.cartes.append(carte)
             page.addWidget(carte)
 
         page.addWidget(widgets.section("Mon matériel", ACCENT))
-        cartes, via_switcheroo = materiel.cartes_graphiques()
-        page.addWidget(widgets.carte("Carte graphique", texte_cartes(cartes, via_switcheroo, variante()),
+        cartes, _ = materiel.cartes_graphiques()
+        page.addWidget(widgets.carte("Carte graphique", texte_cartes(cartes, variante()),
                                      "Écrans", lambda: launch.open_settings("kcm_kscreen"),
                                      icone="monitor", couleurs=theme.ACCENTS["indigo"]))
-        page.addWidget(widgets.carte("Manettes", "Branchez la manette, puis testez ses boutons et réglez-la.",
-                                     "Ouvrir les manettes", lambda: launch.open_settings("kcm_gamecontroller"),
+        page.addWidget(widgets.carte("Manettes", "", "Tester et régler", lambda: launch.open_settings("kcm_gamecontroller"),
                                      icone="gamepad", couleurs=theme.ACCENTS["violet"]))
-        page.addWidget(widgets.carte("Un jeu ne démarre pas ?",
-                                     "ProtonDB recense, jeu par jeu, ce qui marche sous Linux et les réglages à "
-                                     "essayer. Les retours viennent de joueurs, sans garantie.",
-                                     "Ouvrir ProtonDB", lambda: launch.open_url(PROTONDB),
+        page.addWidget(widgets.carte("Un jeu ne démarre pas ?", "", "Chercher une solution", lambda: launch.open_url(PROTONDB),
                                      icone="life-buoy", couleurs=theme.ACCENTS["orange"]))
         page.addStretch(1)
         widgets.remplir(self, contenu)

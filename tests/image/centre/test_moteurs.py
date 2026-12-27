@@ -232,7 +232,8 @@ class Fenetre(unittest.TestCase):
         fenetre = self.fenetre(word)
         textes = [l.text() for l in fenetre.findChildren(aiguillage_fenetre.QLabel)]
         self.assertIn("Comment voulez-vous ouvrir ce fichier ?", textes)
-        self.assertTrue(any(t.startswith("Remplace Microsoft Word") for t in textes))
+        self.assertTrue(any(t.startswith("Installer ") and t != "Installer le programme" for t in textes))
+        self.assertTrue(all(ligne.toolTip() == "" for m, ligne in fenetre.cartes.items() if m != "wine"))    # pas d'explications
         self.assertIn("Installer le programme", textes)
         self.assertNotIn("Recommandé", textes)   # la ligne conseillée est seulement sélectionnée d'avance
         self.assertTrue(fenetre.cartes["equivalent"].isChecked())

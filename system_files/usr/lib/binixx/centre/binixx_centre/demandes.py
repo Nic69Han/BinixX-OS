@@ -31,36 +31,37 @@ ANGLAIS = {"LC_ALL": "C"}       # les outils qu'on lit répondent toujours dans 
 @dataclass(frozen=True)
 class Demande:
     titre: str
-    precision: str
+    precision: str             # vide, sauf ce qu'il faut savoir avant d'accepter : le titre et l'icône suffisent
     icone: str
     direct: bool = False        # rien à confirmer : cela ne change aucun réglage, ou le bureau pose lui-même la question
 
 
 DEMANDES = {
-    "son_couper": Demande("Couper le son", "Haut-parleurs ou casque", "volume"),
-    "son_monter": Demande("Monter le son", "De 20 %", "volume"),
-    "son_baisser": Demande("Baisser le son", "De 20 %", "volume"),
-    "son_panne": Demande("Retrouver le son", "Chercher pourquoi on n'entend rien", "volume"),
-    "luminosite_monter": Demande("Éclairer l'écran", "Plus de lumière", "sun"),
-    "luminosite_baisser": Demande("Adoucir l'écran", "Moins de lumière", "sun"),
-    "sombre": Demande("Passer en couleurs sombres", "Tout le bureau", "moon"),
-    "clair": Demande("Passer en couleurs claires", "Tout le bureau", "sun"),
-    "texte_grand": Demande("Agrandir le texte", "Dans les fenêtres et les menus", "type"),
-    "texte_normal": Demande("Remettre le texte à sa taille", "Dans les fenêtres et les menus", "type"),
-    "barre_bas": Demande("Mettre la barre en bas", "Comme sous Windows", "taskbar"),
-    "barre_haut": Demande("Mettre la barre en haut", "La place d'origine", "taskbar"),
-    "silence": Demande("Couper les notifications", "Pendant 2 heures", "bell"),
-    "silence_fin": Demande("Remettre les notifications", "Tout de suite", "bell"),
-    "bluetooth_oui": Demande("Allumer le Bluetooth", "Casque, souris, enceinte", "bluetooth"),
+    "son_couper": Demande("Couper le son", "", "volume"),
+    "son_monter": Demande("Monter le son", "", "volume"),
+    "son_baisser": Demande("Baisser le son", "", "volume"),
+    "son_panne": Demande("Retrouver le son", "", "volume"),
+    "luminosite_monter": Demande("Éclairer l'écran", "", "sun"),
+    "luminosite_baisser": Demande("Adoucir l'écran", "", "sun"),
+    "sombre": Demande("Passer en couleurs sombres", "", "moon"),
+    "clair": Demande("Passer en couleurs claires", "", "sun"),
+    "texte_grand": Demande("Agrandir le texte", "", "type"),
+    "texte_normal": Demande("Remettre le texte à sa taille", "", "type"),
+    "barre_bas": Demande("Mettre la barre en bas", "", "taskbar"),
+    "barre_haut": Demande("Mettre la barre en haut", "", "taskbar"),
+    "silence": Demande("Couper les notifications 2 heures", "", "bell"),
+    "silence_fin": Demande("Remettre les notifications", "", "bell"),
+    "bluetooth_oui": Demande("Allumer le Bluetooth", "", "bluetooth"),
     "bluetooth_non": Demande("Éteindre le Bluetooth", "Les appareils se déconnectent", "bluetooth"),
-    "internet_panne": Demande("Retrouver Internet", "Chercher d'où vient la panne", "wifi"),
-    "imprimante_panne": Demande("Débloquer l'imprimante", "Chercher ce qui la bloque", "printer"),
-    "lent": Demande("Voir ce qui ralentit le PC", "Trouver l'application la plus lourde", "zap"),
-    "capture": Demande("Photographier l'écran", "Choisir la zone à garder", "image", True),
-    "mises_a_jour": Demande("Mettre le PC à jour", "Ouvrir les mises à jour", "refresh", True),
-    "verrouiller": Demande("Verrouiller", "Il faudra votre mot de passe", "lock", True),
-    "redemarrer": Demande("Redémarrer", "Une confirmation sera demandée", "refresh", True),
-    "eteindre": Demande("Éteindre", "Une confirmation sera demandée", "power", True),
+    "internet_panne": Demande("Retrouver Internet", "", "wifi"),
+    "imprimante_panne": Demande("Débloquer l'imprimante", "", "printer"),
+    "lent": Demande("Voir ce qui ralentit le PC", "", "zap"),
+    "capture": Demande("Photographier l'écran", "", "image", True),
+    "entourer": Demande("Entourer à l'écran", "", "type", True),
+    "mises_a_jour": Demande("Mettre le PC à jour", "", "refresh", True),
+    "verrouiller": Demande("Verrouiller", "", "lock", True),
+    "redemarrer": Demande("Redémarrer", "", "refresh", True),
+    "eteindre": Demande("Éteindre", "", "power", True),
 }
 
 
@@ -180,7 +181,7 @@ def _couleurs(cle, mot):
         if actuelle is not None and actuelle.cle == cle:
             return _reponse(f"Le bureau est déjà en couleurs {mot}.")
         return _reponse(f"Passer tout le bureau en couleurs {mot} ?", f"Passer en {'sombre' if cle == 'nuit' else 'clair'}",
-                        ("ambiance", cle), "L'écran peut mettre quelques secondes à changer.")
+                        ("ambiance", cle))
     return preparer
 
 
@@ -190,8 +191,7 @@ def _texte(voulu):
         cible = min(200, actuel + 25) if voulu is None else voulu
         if cible == actuel:
             return _reponse("Le texte est déjà à sa taille normale." if voulu else "Le texte est déjà au plus grand.")
-        return _reponse(f"Passer le texte de {actuel} % à {cible} % ?", "Agrandir" if cible > actuel else "Remettre", ("texte", cible),
-                        "Les fenêtres déjà ouvertes changent quand on les rouvre.")
+        return _reponse(f"Passer le texte de {actuel} % à {cible} % ?", "Agrandir" if cible > actuel else "Remettre", ("texte", cible))
     return preparer
 
 
@@ -205,8 +205,7 @@ def _barre(position):
 
 def _silence(run, maintenant=None):
     fin = (maintenant or datetime.datetime.now()) + datetime.timedelta(hours=HEURES_DE_SILENCE)
-    return _reponse(f"Couper les notifications jusqu'à {fin:%H h %M} ?", "Couper", ("silence", HEURES_DE_SILENCE),
-                    "Elles restent dans la liste : vous les retrouverez après.")
+    return _reponse(f"Couper les notifications jusqu'à {fin:%H h %M} ?", "Couper", ("silence", HEURES_DE_SILENCE))
 
 
 def _silence_fin(run):
@@ -262,7 +261,7 @@ def _imprimante(run):
     if travaux:
         nombre = len(travaux)
         return _reponse(f"J'ai trouvé : {'une impression attend' if nombre == 1 else f'{nombre} impressions attendent'}. La plus ancienne "
-                        "bloque peut-être les autres.", "La retirer", ("impression", travaux[0]), "Le document lui-même n'est pas effacé.")
+                        "bloque peut-être les autres.", "La retirer", ("impression", travaux[0]))
     if re.search(r"^printer \S+ disabled", liste, re.MULTILINE):
         return _reponse("J'ai trouvé : l'imprimante est en pause.", "Ouvrir les imprimantes", VOIR_LES_IMPRIMANTES)
     return _reponse("Rien n'est bloqué côté PC. L'imprimante est-elle allumée, avec du papier et sur le même réseau ?",
@@ -273,8 +272,7 @@ def _lent(run):
     trouvee = plus_lourde()
     phrase = (f"L'application la plus lourde est {trouvee[0]} : {f'{trouvee[1]:.1f}'.replace('.', ',')} Go de mémoire."
               if trouvee and trouvee[1] >= 0.1 else "Aucune application ne pèse lourd en ce moment.")
-    return _reponse(phrase, "Voir ce qui tourne", ("ouvrir", "app", "org.kde.plasma-systemmonitor"),
-                    "Rien n'est fermé : enregistrez votre travail, puis fermez ce qui ne sert pas.")
+    return _reponse(phrase, "Voir ce qui tourne", ("ouvrir", "app", "org.kde.plasma-systemmonitor"))
 
 
 PREPARER = {
@@ -285,6 +283,7 @@ PREPARER = {
     "silence": _silence, "silence_fin": _silence_fin, "bluetooth_oui": _bluetooth(True), "bluetooth_non": _bluetooth(False),
     "internet_panne": _internet, "imprimante_panne": _imprimante, "lent": _lent,
     "capture": lambda run: _reponse("", "Photographier", ("capture",)),
+    "entourer": lambda run: _reponse("", "Entourer", ("entourer",)),
     "mises_a_jour": lambda run: _reponse("", "Ouvrir", ("ouvrir", "centre", "mises_a_jour", "")),
     "verrouiller": lambda run: _reponse("", "Verrouiller", ("session", "verrouiller")),
     "redemarrer": lambda run: _reponse("", "Redémarrer", ("session", "redemarrer")),
@@ -378,6 +377,11 @@ def _faire_capture(run):
     return launch._start(["spectacle", "--region"]), "Choisissez la zone à garder.", None
 
 
+def _faire_entourer(run):
+    time.sleep(0.6)     # même raison
+    return launch._start(["/usr/libexec/binixx/binixx-entourer"]), "Entourez quelque chose à l'écran.", None
+
+
 def _faire_session(run, geste):
     from . import barre_vivante     # il nous importe aussi
     return barre_vivante.SESSION[geste](), "", None
@@ -385,7 +389,7 @@ def _faire_session(run, geste):
 
 GESTES = {"son": _faire_son, "lumiere": _faire_lumiere, "ambiance": _faire_ambiance, "texte": _faire_texte, "barre": _faire_barre,
           "silence": _faire_silence, "bluetooth": _faire_bluetooth, "wifi": _faire_wifi, "impression": _faire_impression,
-          "ouvrir": _faire_ouvrir, "capture": _faire_capture, "session": _faire_session}
+          "ouvrir": _faire_ouvrir, "capture": _faire_capture, "entourer": _faire_entourer, "session": _faire_session}
 
 
 # --- le journal, l'interrupteur -----------------------------------------------------------------------------------
@@ -441,7 +445,7 @@ def faire(nom, run=launch.run, chemin=None):
     if not prete["geste"]:
         return {"reussi": True, "message": prete["phrase"], "annulable": False}
     reussi, message, retour = _executer(prete["geste"], run)
-    if reussi and prete["geste"][0] not in ("ouvrir", "session", "capture"):
+    if reussi and prete["geste"][0] not in ("ouvrir", "session", "capture", "entourer"):
         _noter(message, retour, chemin)
     return {"reussi": reussi, "message": message, "annulable": bool(retour)}
 

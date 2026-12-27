@@ -132,6 +132,11 @@ ENTERPRISE=(
 # Centre BinixX OS et plaques d'icônes : PySide6 (Qt pour Python). Demandé ici et non attendu de l'image de base, qui l'a retiré en
 # novembre 2026 : plus aucune image ne se construisait.
 CENTRE=(
+    # « Entourer » (docs/entourer.md) : lire le texte d'une image, et le garder dans le presse-papiers
+    tesseract
+    tesseract-langpack-eng
+    tesseract-langpack-fra
+    wl-clipboard
     python3-numpy       # la barre comprend les demandes (docs/barre-ia.md)
     python3-pyside6
 )

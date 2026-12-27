@@ -228,7 +228,7 @@ class Page(unittest.TestCase):
         ligne = self.lancees()[0]
         self.assertTrue(ligne.startswith("install --system --noninteractive --assumeyes flathub "))
         self.assertEqual(sorted(ligne.split()[-2:]), ["com.spotify.Client", "org.videolan.VLC"])
-        self.assertIn("Terminé : 2 application(s) installée(s)", page.statut.text())
+        self.assertIn("✓ 2 application(s) installée(s)", page.statut.text())
         for ident in ("com.spotify.Client", "org.videolan.VLC"):
             self.assertEqual(page.etiquettes[ident].text(), "✓ Installée")
             self.assertFalse(page.cases[ident].isEnabled())
@@ -280,17 +280,15 @@ class Page(unittest.TestCase):
         from binixx_centre.pages import accueil
         appels = []
         centre = type("Centre", (), {"show_page": lambda self, cle: appels.append(cle)})()
-        carte = next(c for c in accueil.CARTES if c[2] == "Choisir mes applications")
-        carte[3](centre)
+        next(t for t in accueil.TUILES if t[0] == "Installer des applications")[1](centre)
         self.assertEqual(appels, ["applications"])
 
-    def test_chaque_ligne_dit_la_licence(self):
+    def test_une_ligne_ne_dit_que_ce_qui_compte(self):
         from PySide6.QtWidgets import QLabel
         page = self.module.build(None)
         textes = " ".join(label.text() for label in page.findChildren(QLabel))
-        self.assertIn("Propriétaire", textes)
-        self.assertIn("Libre · GPL-2.0+", textes)  # VLC
-        self.assertIn("Remplace : Adobe Photoshop", textes)
+        self.assertNotIn("GPL", textes)
+        self.assertIn("Remplace Adobe Photoshop", textes)
 
 
 if __name__ == "__main__":

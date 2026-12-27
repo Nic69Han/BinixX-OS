@@ -147,8 +147,7 @@ class Fenetre(QWidget):
                 self._installer()
             else:
                 self.sortie = ""
-                self.statut.setText("Ajout de la source d'applications Flathub… "
-                                    "(une fenêtre peut demander le mot de passe d'un administrateur)")
+                self.statut.setText("Préparation…")
                 self._lancer("ajout", [self.flatpak, "remote-add", "--system", "--if-not-exists", "flathub", DEPOT])
         elif self.etape == "ajout":
             if code == 0:
@@ -160,7 +159,7 @@ class Fenetre(QWidget):
 
     def _installer(self):
         self.sortie = ""
-        self.statut.setText(f"Installation de {self.nom}… (une fenêtre peut demander le mot de passe d'un administrateur)")
+        self.statut.setText("Installation…")
         self._lancer("installation", applications.commande([self.identifiant], self.flatpak))
 
     def _cause(self, code):
@@ -174,7 +173,7 @@ class Fenetre(QWidget):
         self.progression.setVisible(False)
         self.fermer.setText("Fermer")
         if reussi:
-            self.statut.setText(f"✓ {self.nom} est installé. Vous le trouverez dans le menu des applications.")
+            self.statut.setText(f"✓ {self.nom} est installé")
             self._boutons(discover=False, reessayer=False, ouvrir=True)
         else:
             self.statut.setText(message)

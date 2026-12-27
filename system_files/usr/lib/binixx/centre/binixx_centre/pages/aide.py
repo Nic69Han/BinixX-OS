@@ -29,41 +29,16 @@ ICONES_ACTIONS = {
     "retour": "rotate", "bureau": "refresh", "reparer": "settings",
 }
 
-# (titre, que faire, libellé du bouton, nom de l'action)
+# (titre, mots de recherche jamais affichés, libellé du bouton, nom de l'action)
 PROBLEMES = [
-    ("Je n'ai plus Internet",
-     "Vérifiez que le Wi-Fi est activé (icône réseau, en haut à droite) et redémarrez la box. "
-     "Si le problème reste, regardez la liste des réseaux.",
-     "Ouvrir les réseaux", "reseau"),
-    ("Mon imprimante n'imprime pas",
-     "Imprimante allumée et sur le même réseau ? Essayez d'abord d'imprimer en PDF : si cela marche, "
-     "le problème vient de l'imprimante, pas de l'application.",
-     "Ouvrir les imprimantes", "imprimantes"),
-    ("Je n'entends rien",
-     "Vérifiez le volume (icône haut-parleur, en haut à droite) et la sortie choisie : haut-parleurs, "
-     "casque ou écran HDMI.",
-     "Ouvrir le son", "son"),
-    ("L'écran n'a pas la bonne taille, ou un second écran reste noir",
-     "Branchez le câble, puis réglez la résolution et la disposition des écrans.",
-     "Ouvrir les écrans", "ecrans"),
-    ("Le PC est lent",
-     "Le moniteur système montre ce qui consomme la mémoire et le processeur. Fermer les onglets et les "
-     "applications inutilisées aide aussi. Un disque presque plein ralentit tout : Filelight montre ce qui "
-     "prend de la place.",
-     "Ouvrir le moniteur système", "moniteur"),
-    ("Depuis la dernière mise à jour, quelque chose ne marche plus",
-     "BinixX OS garde la version précédente : on y revient en un redémarrage, sans rien perdre. "
-     "Paramètres → Mises à jour du système → « Revenir en arrière ».",
-     "Ouvrir les mises à jour", "retour"),
-    ("Mon bureau est cassé (barre, icônes, couleurs)",
-     "Remet la barre, le thème et les raccourcis comme au premier jour. Vos fichiers, vos applications, "
-     "la langue et le clavier ne changent pas ; les anciens réglages sont gardés dans un dossier.",
-     "Réinitialiser le bureau", "bureau"),
-    ("Un réglage du système modifié à la main pose problème",
-     "Un tutoriel suivi trop vite ou un essai oublié peut dérégler l'écran de connexion, le son, le pare-feu… "
-     "BinixX OS compare les réglages du système avec ceux d'origine et remet ceux que vous choisissez ; une copie "
-     "est gardée pour pouvoir annuler. Comptes, mots de passe, réseau et disques ne sont jamais touchés.",
-     "Voir les réglages modifiés", "reparer"),
+    ("Je n'ai plus Internet", "wi-fi wifi réseau box connexion câble", "Ouvrir les réseaux", "reseau"),
+    ("Mon imprimante n'imprime pas", "impression imprimer papier bloquée", "Ouvrir les imprimantes", "imprimantes"),
+    ("Je n'entends rien", "son volume haut-parleurs casque hdmi muet", "Ouvrir le son", "son"),
+    ("L'écran n'a pas la bonne taille", "second écran noir résolution moniteur projecteur", "Ouvrir les écrans", "ecrans"),
+    ("Le PC est lent", "mémoire processeur rame bloqué disque plein", "Voir ce qui le ralentit", "moniteur"),
+    ("Ça ne marche plus depuis la mise à jour", "retour arrière version précédente", "Revenir en arrière", "retour"),
+    ("Mon bureau est cassé", "barre icônes couleurs thème raccourcis réinitialiser", "Réinitialiser le bureau", "bureau"),
+    ("Un réglage du système est cassé", "réparer origine pare-feu connexion modifié", "Voir les réglages modifiés", "reparer"),
 ]
 
 
@@ -78,10 +53,6 @@ class ReparationDialog(QDialog):
         disposition = QVBoxLayout(self)
         disposition.setContentsMargins(24, 20, 24, 20)
         disposition.setSpacing(12)
-        texte = QLabel("Réglages du système différents de ceux d'origine. Cochez ceux à remettre comme au premier "
-                       "jour : la version actuelle est gardée, vous pourrez annuler.")
-        texte.setWordWrap(True)
-        disposition.addWidget(texte)
         self.liste = QListWidget()
         for changement in changements:
             item = QListWidgetItem(f"{ETATS.get(changement['etat'], changement['etat'])} : {changement['chemin']}"
@@ -93,13 +64,13 @@ class ReparationDialog(QDialog):
         self.liste.itemChanged.connect(self._mettre_a_jour)
         disposition.addWidget(self.liste, 1)
         if not changements:
-            vide = QLabel("Aucun réglage du système n'est différent de celui d'origine.")
+            vide = QLabel("Aucun réglage modifié")
             disposition.addWidget(vide)
         ligne = QHBoxLayout()
         self.annuler_dernier = QPushButton("Annuler la dernière réparation")
         self.annuler_dernier.setVisible(peut_annuler)
         self.annuler_dernier.clicked.connect(lambda: self._terminer("annuler"))
-        self.reparer = QPushButton("Remettre à l'origine les éléments cochés")
+        self.reparer = QPushButton("Remettre à l'origine")
         self.reparer.setObjectName("primary")
         self.reparer.setEnabled(False)
         self.reparer.clicked.connect(lambda: self._terminer("restaurer"))
@@ -140,40 +111,40 @@ class Page(QWidget):
         }
 
         contenu, page = widgets.page_de_cartes()
-        page.addWidget(widgets.entete(
-            "Obtenir de l'aide", "Un souci ? Voici les cas les plus fréquents. Rien n'est envoyé nulle part : tout "
-                                 "reste sur ce PC.", ICONE, ACCENT))
+        page.addWidget(widgets.entete("Obtenir de l'aide", ICONE, ACCENT))
 
-        for titre_p, texte, bouton, action in PROBLEMES:
-            page.addWidget(self._carte(titre_p, texte, bouton, self.actions[action], ICONES_ACTIONS[action]))
+        for titre_p, _mots, bouton, action in PROBLEMES:
+            page.addWidget(self._carte(titre_p, bouton, self.actions[action], ICONES_ACTIONS[action]))
 
-        page.addWidget(widgets.section("Et si rien ne règle le problème ?", ACCENT))
-        self.rapport_texte = QLabel("Le rapport de diagnostic décrit l'état du PC (mises à jour, services en échec, "
-                                    "erreurs récentes, disques, matériel). Il ne contient ni mot de passe, ni "
-                                    "fichier, ni adresse réseau. Relisez-le, puis joignez-le à votre demande à "
-                                    "l'administrateur ou au support.")
+        self.rapport_texte = QLabel()
+        self.rapport_texte.hide()
         self.rapport_texte.setWordWrap(True)
-        self.rapport_carte = self._carte("Créer un rapport pour le support", "", "Créer le rapport",
+        self.rapport_carte = self._carte("Demander au support", "Créer un rapport",
                                          self.creer_rapport, "file-text", corps=self.rapport_texte)
         page.addWidget(self.rapport_carte)
         page.addStretch(1)
         widgets.remplir(self, contenu)
 
-    def _carte(self, titre, texte, bouton, action, icone, corps=None):
-        return widgets.carte(titre, texte, bouton, action, icone=icone, couleurs=ACCENT, corps=corps)
+    def _carte(self, titre, bouton, action, icone, corps=None):
+        return widgets.carte(titre, "", bouton, action, icone=icone, couleurs=ACCENT, corps=corps)
 
     def reinitialiser_bureau(self):
-        reponse = QMessageBox.question(
-            self, "Réinitialiser le bureau",
-            "La barre, le thème et les raccourcis reviendront comme au premier jour à la prochaine ouverture de "
-            "session. Vos fichiers, vos applications, la langue et le clavier ne changent pas ; les anciens "
-            "réglages sont gardés dans un dossier.\n\nFermer la session maintenant ?",
-            QMessageBox.Yes | QMessageBox.No | QMessageBox.Cancel, QMessageBox.Cancel)
-        if reponse == QMessageBox.Cancel:
+        reponse = self.confirmer_reinitialisation()
+        if reponse is None:
             return
         launch.run([REINITIALISER, "programmer"])
-        if reponse == QMessageBox.Yes:
+        if reponse:
             launch.logout_prompt()
+
+    def confirmer_reinitialisation(self):
+        """True : tout de suite, en fermant la session ; False : à la prochaine ouverture ; None : non."""
+        boite = QMessageBox(QMessageBox.Question, "Réinitialiser le bureau", "Remettre la barre, le thème et les raccourcis d'origine ?",
+                            parent=self)
+        maintenant = boite.addButton("Remettre et fermer la session", QMessageBox.AcceptRole)
+        ensuite = boite.addButton("À la prochaine session", QMessageBox.ActionRole)
+        boite.setDefaultButton(boite.addButton("Annuler", QMessageBox.RejectRole))
+        boite.exec()
+        return {maintenant: True, ensuite: False}.get(boite.clickedButton())
 
     # --- réparer le système (méthodes remplacées dans les tests : pas de boîte de dialogue) ----------------------
 
@@ -205,8 +176,7 @@ class Page(QWidget):
         peut_annuler = any(not s.get("annulee") for s in sauvegardes)
         if not changements and not peut_annuler:
             self.informer("Réparer le système",
-                          "Aucun réglage du système n'a été modifié depuis l'installation : il n'y a rien à "
-                          "réparer ici. Si le problème persiste, créez un rapport pour le support.")
+                          "Aucun réglage modifié.")
             return
         choix = self.choisir_reparations(changements, peut_annuler)
         if not choix:
@@ -215,11 +185,9 @@ class Page(QWidget):
         code, _ = launch.run(["pkexec", REPARER, *commande], timeout=300)
         if code == 0:
             self.informer("Réparer le système",
-                          "C'est fait. Redémarrez le PC pour que tout soit pris en compte. La version précédente "
-                          "de chaque fichier est gardée : vous pouvez annuler depuis cette même page.")
+                          "C'est fait. Redémarrez le PC.")
         elif code != 126:  # 126 : fenêtre d'authentification fermée, rien à dire
-            self.informer("Réparer le système", f"La réparation n'a pas pu être faite (code {code}). "
-                                                "Aucun fichier n'a été modifié.")
+            self.informer("Réparer le système", f"La réparation n'a pas pu être faite (code {code}).")
 
     def creer_rapport(self):
         code, sortie = launch.run([DIAGNOSTIC], timeout=120)
@@ -229,8 +197,8 @@ class Page(QWidget):
         with open(chemin, "w", encoding="utf-8") as fichier:
             fichier.write(sortie)
         QGuiApplication.clipboard().setText(sortie)
-        self.rapport_texte.setText(f"Rapport enregistré : <b>{chemin}</b><br>Il est aussi copié : vous pouvez le "
-                                   "coller dans un message. Relisez-le avant de l'envoyer.")
+        self.rapport_texte.setText("Rapport copié et enregistré dans Documents")
+        self.rapport_texte.show()
         launch.open_app("org.kde.dolphin")
         return chemin
 

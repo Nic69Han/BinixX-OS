@@ -104,9 +104,10 @@ def pastille_label(icone, couleurs, taille):
 class Entete(QFrame):
     """L'en-tête d'une page : dégradé à la couleur de la page et facettes translucides (clin d'œil à la gemme du logo).
 
-    `corps` est la colonne de droite : le titre et le texte y sont, on peut y ajouter une barre de recherche."""
+    `corps` est la colonne de droite : le titre y est, on peut y ajouter une barre de recherche. Pas de phrase d'introduction :
+    le titre et les actions suffisent (CLAUDE.md, « Pas d'explications »)."""
 
-    def __init__(self, titre, texte, icone, couleurs):
+    def __init__(self, titre, icone, couleurs):
         super().__init__()
         self.couleurs = couleurs
         self.setObjectName("hero")
@@ -118,23 +119,17 @@ class Entete(QFrame):
             picto = QLabel()
             picto.setPixmap(verre(icone, 64))
             picto.setFixedSize(64, 64)
-            ligne.addWidget(picto, 0, Qt.AlignTop)
+            ligne.addWidget(picto, 0, Qt.AlignVCenter)
         self.corps = QVBoxLayout()
         self.corps.setSpacing(4)
         self.titre = QLabel(titre)
         self.titre.setObjectName("heroTitre")
         self.titre.setWordWrap(True)
         self.corps.addWidget(self.titre)
-        if texte:
-            self.texte = QLabel(texte)
-            self.texte.setObjectName("heroTexte")
-            self.texte.setWordWrap(True)
-            self.texte.setTextFormat(Qt.RichText)
-            self.corps.addWidget(self.texte)
         ligne.addLayout(self.corps, 1)
 
     def ajouter(self, widget):
-        """Pose un élément (recherche, bouton) sous le texte, à l'intérieur du dégradé."""
+        """Pose un élément (recherche, bouton) sous le titre, à l'intérieur du dégradé."""
         self.corps.addSpacing(10)
         self.corps.addWidget(widget)
 
@@ -163,9 +158,9 @@ class Entete(QFrame):
         peintre.end()
 
 
-def entete(titre, texte, icone, couleurs=theme.ACCENTS["bleu"]):
+def entete(titre, icone, couleurs=theme.ACCENTS["bleu"]):
     """L'en-tête d'une page (voir Entete)."""
-    return Entete(titre, texte, icone, couleurs)
+    return Entete(titre, icone, couleurs)
 
 
 def recherche(indication, hauteur=46):
@@ -239,19 +234,19 @@ def page_de_cartes(marges=(28, 24, 28, 22)):
     return contenu, page
 
 
-def carte(titre, texte, bouton=None, action=None, details=None, icone=None, couleurs=theme.ACCENTS["bleu"],
+def carte(titre, etat="", bouton=None, action=None, details=None, icone=None, couleurs=theme.ACCENTS["bleu"],
           corps=None, avant=None):
-    """Une carte : pastille d'icône, titre, texte, éventuellement une ligne de détail en grisé et un bouton à droite.
+    """Une carte : pastille d'icône, titre, éventuellement une ligne de détail en grisé et un bouton à droite.
 
-    La carte garde son bouton dans l'attribut `bouton` (None s'il n'y en a pas). `corps` remplace le texte par un
-    widget quelconque ; `avant` est une ligne en grisé au-dessus du titre."""
+    `etat` est une donnée (une version, une adresse, ce qui empêche d'agir), jamais une explication de l'action : le titre et le bouton la
+    disent. La carte garde son bouton dans l'attribut `bouton` (None s'il n'y en a pas). `corps` remplace l'état par un widget quelconque ; `avant` est une ligne en grisé au-dessus du titre."""
     cadre = QFrame()
     cadre.setObjectName("card")
     ligne = QHBoxLayout(cadre)
     ligne.setContentsMargins(16, 14, 18, 14)
     ligne.setSpacing(14)
     if icone:
-        ligne.addWidget(pastille_label(icone, couleurs, 44), 0, Qt.AlignTop)
+        ligne.addWidget(pastille_label(icone, couleurs, 44), 0, Qt.AlignTop if corps is not None else Qt.AlignVCenter)
     colonne = QVBoxLayout()
     colonne.setSpacing(3)
     if avant:
@@ -264,8 +259,8 @@ def carte(titre, texte, bouton=None, action=None, details=None, icone=None, coul
         colonne.addWidget(discret(details))
     if corps is not None:
         colonne.addWidget(corps)
-    elif texte:
-        contenu = QLabel(texte)
+    elif etat:
+        contenu = QLabel(etat)
         contenu.setWordWrap(True)
         colonne.addWidget(contenu)
     ligne.addLayout(colonne, 1)
@@ -279,30 +274,59 @@ def carte(titre, texte, bouton=None, action=None, details=None, icone=None, coul
     return cadre
 
 
-def carte_haute(titre, texte, bouton, action, icone, couleurs=theme.ACCENTS["bleu"]):
-    """Une carte verticale (pastille en haut, bouton en bas), pour les grilles de l'accueil."""
-    cadre = QFrame()
-    cadre.setObjectName("card")
-    colonne = QVBoxLayout(cadre)
-    colonne.setContentsMargins(18, 18, 18, 16)
-    colonne.setSpacing(6)
-    colonne.addWidget(pastille_label(icone, couleurs, 48), 0, Qt.AlignLeft)
-    colonne.addSpacing(6)
-    haut = QLabel(titre)
-    haut.setObjectName("cardTitle")
-    haut.setWordWrap(True)
-    corps = QLabel(texte)
-    corps.setWordWrap(True)
-    corps.setForegroundRole(QPalette.PlaceholderText)
-    colonne.addWidget(haut)
-    colonne.addWidget(corps, 1)
-    colonne.addSpacing(6)
-    cadre.bouton = QPushButton(bouton)
-    cadre.bouton.setObjectName("primary")
-    cadre.bouton.setCursor(Qt.PointingHandCursor)
-    cadre.bouton.clicked.connect(action)
-    colonne.addWidget(cadre.bouton, 0, Qt.AlignLeft)
-    return cadre
+class Choix(QFrame):
+    """Une image, un nom, un bouton : un choix qui se voit. L'image se clique aussi."""
+
+    def __init__(self, titre, apercu, bouton, action):
+        super().__init__()
+        self.setObjectName("card")
+        colonne = QVBoxLayout(self)
+        colonne.setContentsMargins(16, 16, 16, 16)
+        colonne.setSpacing(12)
+        self.apercu = apercu
+        colonne.addWidget(apercu, 0, Qt.AlignHCenter)
+        ligne = QHBoxLayout()
+        haut = QLabel(titre)
+        haut.setObjectName("cardTitle")
+        self.bouton = QPushButton(bouton)
+        self.bouton.setObjectName("primary")
+        self.bouton.setCursor(Qt.PointingHandCursor)
+        self.bouton.setAccessibleName(f"{titre} : {bouton}")
+        self.bouton.clicked.connect(action)
+        ligne.addWidget(haut, 1)
+        ligne.addWidget(self.bouton)
+        colonne.addLayout(ligne)
+
+    def nommer(self, texte):
+        """Change le bouton (« Choisir », « En place »), et ce qu'en dit le lecteur d'écran."""
+        self.bouton.setText(texte)
+        self.bouton.setAccessibleName(f"{self.findChild(QLabel).text()} : {texte}")
+
+    def mousePressEvent(self, evenement):
+        if evenement.button() == Qt.LeftButton and self.apercu.geometry().contains(evenement.position().toPoint()):
+            self.bouton.click()
+
+
+class Tuile(QPushButton):
+    """Une grande tuile de l'accueil : une image, une action. Toute la tuile se clique."""
+
+    def __init__(self, titre, action, icone, couleurs=theme.ACCENTS["bleu"]):
+        super().__init__()
+        self.setObjectName("tuileAccueil")
+        self.setCursor(Qt.PointingHandCursor)
+        self.setAccessibleName(titre)
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.setMinimumHeight(148)
+        colonne = QVBoxLayout(self)
+        colonne.setContentsMargins(20, 20, 20, 18)
+        colonne.addWidget(pastille_label(icone, couleurs, 52), 0, Qt.AlignLeft)
+        colonne.addStretch(1)
+        haut = QLabel(titre)
+        haut.setObjectName("cardTitle")
+        haut.setWordWrap(True)
+        haut.setAttribute(Qt.WA_TransparentForMouseEvents)
+        colonne.addWidget(haut)
+        self.clicked.connect(action)
 
 
 class Grille(QWidget):

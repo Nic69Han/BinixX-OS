@@ -17,7 +17,7 @@ internet », « ça rame ». BinixX OS **propose**, on **décide**, et on peut *
 | Notifications | couper deux heures, remettre |
 | Bluetooth | allumer, éteindre |
 | Pannes | Internet, imprimante, PC lent : elle regarde d'abord, dit ce qu'elle a trouvé, puis propose |
-| PC | photographier l'écran, mettre à jour, verrouiller, redémarrer, éteindre |
+| PC | photographier l'écran, [entourer un texte](entourer.md) pour le copier, mettre à jour, verrouiller, redémarrer, éteindre |
 
 Pour tout le reste, elle ne propose rien et montre la recherche habituelle. Un mot seul (« excel ») reste une recherche. L'interrupteur et la
 liste des derniers changements sont dans le Centre, **Paramètres**, **Barre des tâches**.

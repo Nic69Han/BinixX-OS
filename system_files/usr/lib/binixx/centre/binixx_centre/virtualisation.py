@@ -53,45 +53,43 @@ def virtualisation(cpuinfo, kvm_utilisable):
     """/dev/kvm utilisable = la virtualisation matérielle est activée et accessible."""
     if kvm_utilisable:
         return Verification("virtualisation", OK, "Virtualisation matérielle activée",
-                            "Le PC peut faire tourner une machine virtuelle à pleine vitesse.")
+                            "")
     if processeur_sait_virtualiser(cpuinfo):
         return Verification("virtualisation", KO, "Virtualisation matérielle désactivée",
-                            "Le processeur sait le faire, mais l'option est coupée dans le BIOS/UEFI : cherchez "
-                            "« Intel Virtualization Technology », « VT-x », « AMD-V » ou « SVM Mode » et activez-la.")
+                            "À activer dans le BIOS : VT-x, AMD-V ou SVM Mode")
     return Verification("virtualisation", KO, "Virtualisation matérielle non détectée",
-                        "Ce processeur ne l'annonce pas, ou elle est coupée dans le BIOS/UEFI. Sans elle, Windows "
-                        "serait beaucoup trop lent.")
+                        "Processeur trop ancien, ou à activer dans le BIOS")
 
 
 def memoire(go):
     annonce = f"{math.ceil(go - 0.01)} Go"  # 15,3 Go vus par le système = le « 16 Go » de la boîte
     if go >= MEMOIRE_CONFORTABLE_GO:
-        return Verification("memoire", OK, f"Mémoire : {annonce}", "Assez pour BinixX OS et Windows en même temps.")
+        return Verification("memoire", OK, f"Mémoire : {annonce}", "")
     if go >= MEMOIRE_MINIMALE_GO:
         return Verification("memoire", ATTENTION, f"Mémoire : {annonce}",
-                            "Juste : Windows prendra la moitié de la mémoire. Fermez les autres applications.")
+                            "Un peu juste")
     return Verification("memoire", KO, f"Mémoire : {annonce}",
-                        "Trop peu pour faire tourner Windows en plus de BinixX OS : 8 Go sont conseillés.")
+                        "8 Go conseillés")
 
 
 def espace(go):
     arrondi = f"{go:.0f} Go"
     if go >= ESPACE_CONFORTABLE_GO:
-        return Verification("espace", OK, f"Espace libre : {arrondi}", "Assez pour Windows et quelques logiciels.")
+        return Verification("espace", OK, f"Espace libre : {arrondi}", "")
     if go >= ESPACE_MINIMAL_GO:
         return Verification("espace", ATTENTION, f"Espace libre : {arrondi}",
-                            "Juste : Windows seul occupe une trentaine de Go. Libérez de la place si possible.")
+                            "Un peu juste")
     return Verification("espace", KO, f"Espace libre : {arrondi}",
-                        "Pas assez de place : prévoyez au moins 64 Go libres.")
+                        "64 Go conseillés")
 
 
 def fils(nombre):
     if nombre >= FILS_CONFORTABLES:
-        return Verification("fils", OK, f"Processeur : {nombre} fils d'exécution", "Assez pour deux systèmes à la fois.")
+        return Verification("fils", OK, f"Processeur : {nombre} fils d'exécution", "")
     if nombre >= FILS_MINIMAUX:
         return Verification("fils", ATTENTION, f"Processeur : {nombre} fils d'exécution",
-                            "Juste : Windows sera lent si BinixX OS travaille en même temps.")
-    return Verification("fils", KO, "Processeur trop modeste", "Il faut au moins 2 fils d'exécution (4 conseillés).")
+                            "Un peu juste")
+    return Verification("fils", KO, "Processeur trop modeste", "")
 
 
 def kvm_accessible(chemin="/dev/kvm"):

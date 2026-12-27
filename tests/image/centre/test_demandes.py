@@ -74,7 +74,7 @@ class Liste(unittest.TestCase):
             with self.subTest(nom=nom):
                 self.assertRegex(nom, r"^[a-z_]+$")
                 self.assertIn(demande.icone, icones.ICONES)
-                self.assertTrue(demande.titre and demande.precision)
+                self.assertTrue(demande.titre)
 
     def test_les_exemples_couvrent_la_liste(self):
         lignes = comprendre.lire_exemples(EXEMPLES)
@@ -89,7 +89,7 @@ class Liste(unittest.TestCase):
     def test_sans_confirmation_seulement_si_rien_ne_change(self):
         for nom, demande in demandes.DEMANDES.items():
             if demande.direct:
-                self.assertIn(demandes.preparer(nom, PC())["geste"][0], ("session", "capture", "ouvrir"))
+                self.assertIn(demandes.preparer(nom, PC())["geste"][0], ("session", "capture", "entourer", "ouvrir"))
 
 
 class Preparer(unittest.TestCase):

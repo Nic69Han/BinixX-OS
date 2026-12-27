@@ -1,6 +1,7 @@
 # Page « Paramètres » du Centre BinixX OS : les réglages classés comme dans Windows 11, avec leurs noms.
 # Colonnes séparées par une tabulation :
 #   catégorie  réglage  mots de recherche (séparés par « ; »)  explication  icône  type  cible
+# L'explication n'est jamais affichée (CLAUDE.md, « Pas d'explications ») : elle sert à la recherche.
 # icône : un nom de binixx_centre/icones.py (traits fins sur fond de couleur, un fond par catégorie)
 # type : kcm      = module de la Configuration du système de KDE ; cible = identifiant du module (kcm_…),
 #                   vérifié à chaque build par `kcmshell6 --list` ; un module absent est masqué sur le PC
@@ -8,7 +9,6 @@
 #        app      = une application de l'image ; cible = nom du lanceur (.desktop), sans l'extension
 #        discover = Discover ; cible = update (mises à jour) ou installed (applications installées)
 #        flatpak  = application Flatpak ; cible = identifiant (ouverte si installée, sinon proposée dans Discover)
-#        info     = rien à ouvrir : l'explication suffit ; cible vide
 # L'ordre des catégories est celui de la première ligne qui les cite.
 Système	Affichage	écran;écrans;résolution;moniteur;mise à l'échelle;taille du texte;luminosité;plusieurs écrans;projecteur	Résolution, mise à l'échelle, plusieurs écrans, orientation.	monitor	kcm	kcm_kscreen
 Système	Son	son;audio;volume;haut-parleurs;casque;microphone;micro;sortie audio	Volume, haut-parleurs, casque et microphone.	volume	kcm	kcm_pulseaudio

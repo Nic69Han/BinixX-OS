@@ -4,15 +4,18 @@ Une seule application, `Bienvenue dans BinixX OS` dans le menu (commande `binixx
 
 | Page | Rôle |
 | --- | --- |
-| **Accueil** | Les premiers pas : réseau, OneDrive, applications, apparence, administration ; et « Sous Windows, ici » (Explorateur → Dolphin, Store → Discover…). S'ouvre toute seule **une fois**, à la première ouverture de session de l'utilisateur (jamais pendant l'assistant de configuration « Plasma Setup », qui ouvre sa propre session sous l'utilisateur spécial `plasma-setup`) ; le menu permet de la rouvrir. |
+| **Accueil** | Les premiers pas : réseau, OneDrive, applications, apparence, administration. S'ouvre toute seule **une fois**, à la première ouverture de session de l'utilisateur (jamais pendant l'assistant de configuration « Plasma Setup », qui ouvre sa propre session sous l'utilisateur spécial `plasma-setup`) ; le menu permet de la rouvrir. |
 | **Paramètres** | Tous les réglages du PC au même endroit, **classés et nommés comme dans Windows 11** (Système, Bluetooth et appareils, Réseau et Internet, Personnalisation, Applications, Comptes, Heure et langue, Accessibilité, Confidentialité et sécurité, Mises à jour et récupération), avec une recherche (« Bluetooth », « fond d'écran », « mot de passe », « Panneau de configuration »). Touche **Windows + I** : [ci-dessous](#paramètres). |
-| **Mon logiciel Windows** | Une recherche (« Word », « Sage », « Photoshop », « tableur »…) renvoie l'équivalent sous BinixX OS : déjà installé (bouton *Ouvrir*), à installer (bouton *Installer*, qui ouvre Discover sur la bonne application), version en ligne, ou « pas d'équivalent direct » avec les pistes pour s'en sortir. En bas, « Essayer avec Bottles » pour la compatibilité Windows, sans garantie. |
-| **Installer des applications** | Plus de vingt applications connues sous Windows (VLC, LibreOffice, Spotify, Discord, Bitwarden, GIMP, FileZilla…) : on coche, BinixX OS les installe d'un coup depuis Flathub, avec **un seul mot de passe d'administrateur**. La licence est affichée et les applications **propriétaires** sont signalées : [ci-dessous](#installer-des-applications). |
+| **Mon logiciel Windows** | Une recherche (« Word », « Sage », « Photoshop », « tableur »…) renvoie l'équivalent sous BinixX OS : déjà installé (bouton *Ouvrir*), à installer (bouton *Installer*, qui ouvre Discover sur la bonne application), version en ligne, ou « pas d'équivalent direct » avec les pistes pour s'en sortir. En bas, « Ouvrir un programme Windows… » (le même choix qu'un double-clic) pour la compatibilité Windows, sans garantie. |
+| **Installer des applications** | Plus de vingt applications connues sous Windows (VLC, LibreOffice, Spotify, Discord, Bitwarden, GIMP, FileZilla…) : on coche, BinixX OS les installe d'un coup depuis Flathub, avec **un seul mot de passe d'administrateur**. Voir [ci-dessous](#installer-des-applications). |
 | **Windows complet** | Pour le logiciel indispensable sans équivalent : le PC est-il prêt (virtualisation, mémoire, espace, processeur) ? Boxes, WinBoat ou Windows 365 : [windows-vm.md](windows-vm.md). |
 | **Récupérer mes fichiers** | Copie documents, photos, musique, vidéos et favoris depuis l'ancien disque Windows, une clé USB ou un dossier, **sans rien écraser** ni écrire sur l'ancien disque : [migration-windows.md](migration-windows.md#récupérer-ses-fichiers--récupérer-mes-fichiers-windows). |
 | **Obtenir de l'aide** | Sept cas fréquents sans IA, rapport de diagnostic pour le support, remise à zéro du bureau : [aide-depannage.md](aide-depannage.md). |
 | **Protéger mes données** | Clé de récupération du disque chiffré (l'équivalent de celle de BitLocker) et accès au pare-feu : [securite.md](securite.md#clé-de-récupération-du-disque-chiffré). |
 | **Jeux** | Steam, Heroic (Epic, GOG), Lutris, Prism (Minecraft), ProtonUp-Qt et le jeu en streaming, **à installer à la demande** ; carte graphique détectée, manettes, lien ProtonDB : [jeux.md](jeux.md). |
+
+Aucune page n'explique ce qu'elle fait : un titre, une icône, un bouton ([CLAUDE.md](../CLAUDE.md), vérifié par
+`tests/image/centre/test_sans_explications.py`).
 
 D'autres pages s'y ajoutent : voir la [feuille de route](feuille-de-route.md).
 
@@ -22,9 +25,8 @@ Un double-clic sur un `.exe` ou un `.msi` ouvre une petite fenêtre calquée sur
 habitués de Windows reconnaissent (`binixx-ouvrir-windows`, `binixx_centre/moteurs.py` et `aiguillage_fenetre.py`) :
 « Comment voulez-vous ouvrir ce fichier ? », trois lignes, la plus adaptée en premier et déjà sélectionnée (fond bleu pastel), puis
 « Juste une fois » (Entrée) ou « Toujours » ; un double-clic sur une ligne l'ouvre, Échap ferme. On dit « Installer »
-pour un programme d'installation (`setup`, `install`, `.msi`), « Lancer » sinon, et l'équivalent rappelle le logiciel
-Windows qu'il remplace (« Remplace Microsoft Word »). Aucun nom technique
-à l'écran : l'icône de l'application pour l'équivalent, un éclair pour « Ouvrir ici » (Wine), quatre carreaux blancs sur une tuile
+pour un programme d'installation (`setup`, `install`, `.msi`), « Lancer » sinon. Pas de phrase d'explication sous les lignes, sauf
+« Déconseillé » pour un programme connu pour ne pas marcher sans Windows. Aucun nom technique à l'écran : l'icône de l'application pour l'équivalent, un éclair pour « Ouvrir ici » (Wine), quatre carreaux blancs sur une tuile
 bleue pour « Ouvrir dans Windows » (WinBoat ; une forme générique dessinée par BinixX OS, pas le logo de Microsoft,
 marque déposée) :
 
@@ -69,12 +71,12 @@ Configuration du système) un classement et des noms que l'on reconnaît.
 - **Un fichier de données** : `usr/share/binixx/parametres/parametres.tsv`. Une ligne par réglage : catégorie, nom, mots de
   recherche (« fond d'écran », « arrière-plan »…), explication, icône, type et cible. Les types : `kcm` (un module de la
   Configuration du système), `page` (une autre page du Centre), `app` (un lanceur de l'image), `flatpak`, `discover`
-  (mises à jour, applications installées), `info` (une explication, rien à ouvrir).
+  (mises à jour, applications installées). L'explication ne s'affiche pas : elle sert à la recherche.
 - **Présentation** : un en-tête en dégradé aux couleurs de BinixX OS (avec la grande barre de recherche arrondie), un menu de
   catégories à pastilles colorées, des **tuiles** cliquables à la souris comme au clavier (Tab, Entrée, Espace), sur deux
   colonnes (une seule si la fenêtre est étroite). Chaque catégorie a sa couleur et son pictogramme ; les pictogrammes sont des
   traits fins embarqués en SVG (`binixx_centre/icones.py`, dans le style des icônes Feather, licence MIT), donc indépendants
-  du thème d'icônes du PC. Une explication sans réglage à ouvrir (type `info`) a un cadre en pointillés.
+  du thème d'icônes du PC.
 - **Recherche** sans accents ni majuscules, tous les mots doivent correspondre, le nom exact d'abord : « wifi »,
   « Wi-Fi » et « WIFI » donnent la même réponse ; « mot de passe » met « Votre compte » en premier.
 - **Jamais de bouton mort** : un module KDE absent de ce PC est masqué (la liste vient de `kcmshell6 --list`) ; à l'inverse, la CI
@@ -92,7 +94,7 @@ Sous Windows la barre est en bas ; BinixX OS la place **en haut** au départ (fl
 **Paramètres → Personnalisation → Barre des tâches**, une page propose les deux positions, chacune avec une petite
 maquette d'écran (celle du choix actuel est cerclée). Un clic sur « Choisir » déplace la barre tout de suite, sans fermer la
 session, et Plasma garde ce choix d'une session à l'autre. Plasma met quelques secondes à appliquer le changement : la page
-affiche « La barre se déplace… », puis confirme (ou dit que la barre n'a pas bougé) sans bloquer la fenêtre.
+cercle la nouvelle position dès que c'est fait (ou dit que la barre n'a pas pu être déplacée), sans bloquer la fenêtre.
 
 - **Comment** : `binixx_centre/barre.py` envoie à Plasma, par D-Bus (`org.kde.PlasmaShell.evaluateScript`), un petit script
   qui met les panneaux en `top` ou `bottom` ; aucun fichier de configuration n'est réécrit à la main, aucun shell n'est

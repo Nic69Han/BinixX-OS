@@ -455,7 +455,7 @@ class Page(Monde):
         page = self.migration.build(None)
         page.sources = lambda: [{"chemin": self.profil, "nom": "Marie", "disque": "WINDOWS"}]
         page.actualiser()
-        textes = " ".join(b.text() for b in page.findChildren(type(page.bouton_copier)))
+        textes = " ".join(e.text() for e in page.findChildren(type(page.etat_analyse)))
         self.assertIn("Marie", textes)
 
 

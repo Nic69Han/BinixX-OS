@@ -123,7 +123,7 @@ def chercher(texte, index=None):
     resultat = calcul(texte)
     if resultat is not None:
         groupes.insert(0, {"titre": "Calcul", "elements": [{
-            "titre": f"{texte.strip()} = {resultat}", "precision": "Entrée pour copier le résultat",
+            "titre": f"{texte.strip()} = {resultat}", "precision": "",
             "action": ["copier", resultat], "icone": "accessories-calculator"}]})
     return groupes
 
@@ -139,7 +139,7 @@ def chercher_fichiers(texte, run=launch.run):
 
 
 def _application(lanceur):
-    return {"titre": lanceur["nom"], "precision": lanceur["generique"] or lanceur["commentaire"],
+    return {"titre": lanceur["nom"], "precision": "",
             "icone": lanceur["icone"] or "application-x-executable", "action": ["lanceur", lanceur["chemin"]]}
 
 

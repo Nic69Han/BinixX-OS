@@ -16,8 +16,7 @@ ACCENT = theme.ACCENTS["fuchsia"]
 MENU = False          # pas de bouton dans la barre latérale : on l'ouvre depuis Paramètres
 PARENT = "parametres"
 
-EXEMPLE = ("Voici à quoi ressemblera le texte du bureau et des applications. Les menus, les fenêtres, les barres d'outils "
-           "et les boutons suivent la même taille.")
+EXEMPLE = "Bonjour, rendez-vous mardi à 14 h 30"
 
 
 class Page(QWidget):
@@ -32,11 +31,8 @@ class Page(QWidget):
         retour.setCursor(Qt.PointingHandCursor)
         retour.clicked.connect(lambda: centre.show_page("parametres"))
         page.addWidget(retour, 0, Qt.AlignLeft)
-        page.addWidget(widgets.entete(
-            "Taille du texte", "Agrandissez le texte du bureau et des applications d'un seul geste, de 100 % (taille "
-                               "d'origine) à 200 %.", ICONE, ACCENT))
+        page.addWidget(widgets.entete("Taille du texte", ICONE, ACCENT))
 
-        page.addWidget(widgets.section("Choisir la taille", ACCENT))
         carte = QFrame()
         carte.setObjectName("card")
         colonne = QVBoxLayout(carte)
@@ -89,14 +85,6 @@ class Page(QWidget):
         colonne.addWidget(self.etat)
         page.addWidget(carte)
 
-        page.addWidget(widgets.section("Bon à savoir", ACCENT))
-        page.addWidget(widgets.carte(
-            "Les pages web", "Un site garde sa propre mise en page : pour l'agrandir, Ctrl + molette de la souris (ou "
-                             "Ctrl et +) dans le navigateur.", icone="globe", couleurs=ACCENT))
-        page.addWidget(widgets.carte(
-            "Tout le reste de l'affichage", "Pour agrandir aussi les icônes et les fenêtres, utilisez la mise à "
-                                            "l'échelle de l'écran (Paramètres → Affichage).", icone="monitor",
-            couleurs=ACCENT))
         page.addStretch(1)
         widgets.remplir(self, contenu)
         self.changer(self.actuel)
@@ -110,27 +98,25 @@ class Page(QWidget):
         self.valeur.setText(f"{pourcentage} %")
         self.appliquer.setEnabled(pourcentage != self.actuel)
 
-    def afficher_l_etat(self, message=None):
-        if message is None:
-            message = (f"Le texte est actuellement à {self.actuel} %." if self.actuel != 100
-                       else "Le texte a sa taille d'origine.")
+    def afficher_l_etat(self, message=""):
+        """`message` : seulement en cas d'échec ; le curseur dit déjà la taille."""
         self.etat.setText(message)
+        self.etat.setVisible(bool(message))
         self.retablir.setEnabled(self.actuel != 100)
 
     def valider(self):
         reussi, message = taille_texte.appliquer(self.curseur.value())
         if reussi:
             self.actuel = taille_texte.pourcentage_actuel()
-            message += " Les applications déjà ouvertes s'adaptent tout de suite ; fermez et rouvrez celles qui ne le font pas."
         self.appliquer.setEnabled(self.curseur.value() != self.actuel)
-        self.afficher_l_etat(message)
+        self.afficher_l_etat("" if reussi else message)
 
     def remettre(self):
         reussi, message = taille_texte.retablir()
         if reussi:
             self.actuel = taille_texte.pourcentage_actuel()
             self.curseur.setValue(self.actuel)
-        self.afficher_l_etat(message)
+        self.afficher_l_etat("" if reussi else message)
 
 
 def build(centre):

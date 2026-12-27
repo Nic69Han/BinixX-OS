@@ -22,5 +22,6 @@ Session	Meta+L	Verrouiller la session	Pour s'absenter sans fermer ses fenêtres.
 Session	Ctrl+Alt+Del	Quitter la session, redémarrer ou éteindre		kde
 Saisie et captures d'écran	Meta+V	Historique du presse-papiers	Les derniers textes copiés, pour en recoller un ancien.	kde
 Saisie et captures d'écran	Meta+.	Émojis et symboles		kde
+Saisie et captures d'écran	Meta+Shift+T	Entourer pour copier un texte	Entourez une image, une facture, un message d'erreur : BinixX lit le texte et le copie.	binixx
 Saisie et captures d'écran	Print	Capture d'écran	Écran entier, fenêtre ou zone.	kde
 Saisie et captures d'écran	Meta+Shift+S	Capture d'une zone de l'écran	Dessinez un rectangle, puis copiez ou enregistrez l'image.	kde

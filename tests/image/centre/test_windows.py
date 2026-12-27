@@ -154,6 +154,10 @@ class Page(unittest.TestCase):
     def test_trois_options_et_leurs_actions(self):
         page = self.windows.build(None)
         boxes, winboat, nuage = page.cartes
+        self.assertFalse(winboat.bouton.isEnabled())            # il manque un outil
+        v.outils_winboat = lambda: [("Podman", True), ("Podman Compose", True), ("FreeRDP", True)]
+        page = self.windows.build(None)
+        boxes, winboat, nuage = page.cartes
         self.assertEqual(boxes.bouton.text(), "Installer")
         boxes.bouton.click()
         self.assertEqual(self.lances[-1], [launch.INSTALLATEUR, "org.gnome.Boxes"])
@@ -171,12 +175,12 @@ class Page(unittest.TestCase):
 
     def test_winboat_dit_ce_qui_manque(self):
         textes = self.textes(self.windows.build(None))
-        self.assertIn("Il manque : Podman Compose.", textes)
+        self.assertIn("Indisponible sur ce PC", textes)
         v.outils_winboat = lambda: [("Podman", True), ("Podman Compose", True), ("FreeRDP", True)]
-        self.assertIn("il ne reste qu'à télécharger WinBoat", self.textes(self.windows.build(None)))
+        self.assertIn("Expérimental", self.textes(self.windows.build(None)))
 
     def test_la_licence_windows_est_rappelee(self):
-        self.assertIn("licence Windows", self.textes(self.windows.build(None)))
+        self.assertIn("Licence Windows", self.textes(self.windows.build(None)))
 
     def test_le_catalogue_renvoie_vers_la_page(self):
         class Centre:

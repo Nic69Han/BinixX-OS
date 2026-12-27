@@ -80,7 +80,7 @@ class Ligne(QPushButton):
         self.setCursor(Qt.PointingHandCursor)
         self.double_clic = None
         self.setToolTip(explication)
-        self.setAccessibleName(f"{titre} : {sous_titre}")
+        self.setAccessibleName(f"{titre} : {sous_titre}" if sous_titre else titre)
         ligne = QHBoxLayout(self)
         ligne.setContentsMargins(10, 8, 12, 8)
         ligne.setSpacing(12)
@@ -102,6 +102,7 @@ class Ligne(QPushButton):
         bas.setEnabled(False)  # gris discret du thème
         colonne.addWidget(haut)
         colonne.addWidget(bas)
+        bas.setVisible(bool(sous_titre))
         ligne.addLayout(colonne, 1)
         for enfant in self.findChildren(QLabel):
             enfant.setAttribute(Qt.WA_TransparentForMouseEvents)
@@ -271,18 +272,14 @@ class Fenetre(QWidget):
                 return None
             _, bouton, _ = self.equivalent
             entree = self.conseil.equivalent
-            etat = {"Ouvrir": "déjà installé", "Ouvrir le site": "en ligne"}.get(bouton, "à installer")
-            # le nom du logiciel Windows qu'on connaît : « Remplace Microsoft Word »
-            return Ligne(entree.remplacant, f"Remplace {entree.windows} · {etat}", catalogue.icone_de(entree.categorie),
-                         COULEURS[moteur], entree.remarque, image=self._icone_application(entree))
+            faire = "Installer" if (bouton or "").startswith("Installer") else "Ouvrir"
+            return Ligne(f"{faire} {entree.remplacant}", "", catalogue.icone_de(entree.categorie), COULEURS[moteur],
+                         image=self._icone_application(entree))
         if moteur == "wine":
-            sous_titre = "Déconseillé pour ce programme" if self.raison_windows else "Rapide · pas avec tous les programmes"
-            return Ligne(f"{verbe} le programme", sous_titre, ICONES[moteur], COULEURS[moteur],
-                         self.raison_windows or "Le programme s'ouvre directement sur BinixX OS, sans Windows. Beaucoup "
-                         "de programmes marchent ainsi, pas tous.")
-        return Ligne(f"{verbe} dans Windows", "Marche presque toujours · plus lent à démarrer", ICONES[moteur],
-                     COULEURS[moteur], "Windows tourne en arrière-plan et le programme s'affiche dans sa "
-                     "propre fenêtre. Il faut une licence Windows, et un PC assez puissant.", image=icone_windows())
+            # la seule précision gardée : on sait que ce programme-là ne marchera pas ainsi
+            return Ligne(f"{verbe} le programme", "Déconseillé" if self.raison_windows else "", ICONES[moteur], COULEURS[moteur],
+                         self.raison_windows or "")
+        return Ligne(f"{verbe} dans Windows", "", ICONES[moteur], COULEURS[moteur], image=icone_windows())
 
     @staticmethod
     def _icone_application(entree):
@@ -300,7 +297,7 @@ class Fenetre(QWidget):
 
     def _ajuster(self):
         """Les textes sur plusieurs lignes : la fenêtre prend la hauteur qu'il leur faut à sa largeur."""
-        self.setMinimumHeight(self.layout().totalHeightForWidth(self.width()))
+        self.setMinimumHeight(max(0, self.layout().totalHeightForWidth(self.width())))
 
     def showEvent(self, evenement):
         super().showEvent(evenement)
@@ -400,8 +397,7 @@ class Fenetre(QWidget):
                 self._lancer("lister", moteurs.commande_lister(self.flatpak))
             elif not self.installation_tentee:
                 self.installation_tentee = True
-                self.statut.setText("Installation de ce qu'il faut pour ouvrir les programmes Windows… (une fenêtre "
-                                    "suit l'installation, une seule fois)")
+                self.statut.setText("Installation…")
                 self._lancer("installation", [self.installateur, moteurs.BOTTLES])
             else:
                 self._echec("L'installation n'a pas abouti ou a été annulée : le programme ne peut pas s'ouvrir ici.")
@@ -411,7 +407,7 @@ class Fenetre(QWidget):
             if code == 0 and moteurs.bouteille_existe(self.sortie):
                 self._ouvrir()
             else:
-                self.statut.setText("Première fois : préparation, quelques minutes, une seule fois…")
+                self.statut.setText("Préparation, quelques minutes…")
                 self._lancer("creer", moteurs.commande_creer(self.flatpak))
         elif etape == "creer":
             if code == 0:
