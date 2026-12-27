@@ -63,6 +63,10 @@ QLabel#pageLead {{ font-size: 11pt; }}
 QLabel#sectionTitle {{ font-size: 13pt; font-weight: 700; padding-left: 14px; }}
 QFrame#card {{ border: 1px solid {v.liseret}; border-top-color: {v.reflet}; border-radius: 16px; background: {v.carte}; }}
 QFrame#card:hover {{ border-color: {BLUE}; background: rgba(12,110,238,0.04); }}
+QPushButton#tuileAccueil {{ border: 1px solid {v.liseret}; border-top-color: {v.reflet}; border-radius: 20px; background: {v.carte}; }}
+QPushButton#tuileAccueil:hover {{ border-color: {BLUE}; background: rgba(12,110,238,0.07); }}
+QPushButton#tuileAccueil:pressed {{ background: rgba(12,110,238,0.17); }}
+QPushButton#tuileAccueil:focus {{ border: 2px solid {BLUE}; }}
 QLabel#cardTitle {{ font-size: 11.5pt; font-weight: 600; background: transparent; border: none; }}
 QPushButton#primary {{
     background: {BLUE}; color: white; border: none; border-radius: 14px; padding: 7px 18px; font-weight: 600;
@@ -85,7 +89,6 @@ QLabel#bandeau {{
     background: rgba(12,110,238,0.10); border: 1px solid rgba(12,110,238,0.40); border-radius: 14px; padding: 12px 16px;
 }}
 QLabel#heroTitre {{ color: white; font-size: 23pt; font-weight: 700; background: transparent; }}
-QLabel#heroTexte {{ color: rgba(255,255,255,0.86); font-size: 10.5pt; background: transparent; }}
 QLineEdit#recherche {{
     background: white; color: {INK}; border: 2px solid transparent; border-radius: 23px;
     padding: 9px 14px; font-size: 11.5pt; selection-background-color: {BLUE};
@@ -105,10 +108,7 @@ QFrame#tuile {{
 QFrame#tuile:hover {{ border: 1px solid {BLUE}; background: rgba(12,110,238,0.07); }}
 QFrame#tuile:focus {{ border: 2px solid {BLUE}; }}
 QFrame#tuile[appuye="true"] {{ background: rgba(12,110,238,0.17); }}
-QFrame#tuile[info="true"] {{ background: transparent; border: 1px dashed rgba(128,128,128,0.50); }}
-QFrame#tuile[info="true"]:hover {{ background: transparent; border: 1px dashed rgba(128,128,128,0.50); }}
 QLabel#tuileTitre {{ font-size: 11.5pt; font-weight: 600; background: transparent; }}
-QLabel#tuileTexte {{ font-size: 9.5pt; background: transparent; }}
 QLabel#tuileCategorie {{ font-size: 8pt; font-weight: 700; background: transparent; }}
 QLabel#etiquette {{
     color: white; background: {BLUE}; border-radius: 11px; padding: 3px 11px; font-size: 9pt; font-weight: 600;

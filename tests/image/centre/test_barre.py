@@ -275,7 +275,7 @@ class PageDuCentre(unittest.TestCase):
         self.assertEqual(bouton.text(), "Essayer")
         bouton.click()
         self.assertTrue(self.vivante)
-        self.assertEqual((bouton.text(), page.etat_essai.text()), ("Revenir au menu habituel", "C'est fait"))
+        self.assertEqual((bouton.text(), page.etat_essai.text()), ("Revenir au menu habituel", ""))
         bouton.click()
         self.assertFalse(self.vivante)
         self.assertEqual(bouton.text(), "Essayer")
@@ -292,7 +292,7 @@ class PageDuCentre(unittest.TestCase):
             self.assertIn("25/12 à 21:04 : Le son est à 40 %.", page.faits.text())
             page.demandes.bouton.click()
             self.assertFalse(demandes.lire_journal()["actif"])
-            self.assertEqual(page.demandes.bouton.text(), "Proposer à nouveau")
+            self.assertEqual(page.demandes.bouton.text(), "Activer")
             page.demandes.bouton.click()
             self.assertTrue(demandes.lire_journal()["actif"])
             page.close()
@@ -308,27 +308,26 @@ class PageDuCentre(unittest.TestCase):
         self.assertEqual(page.actuelle, "haut")
         self.assertTrue(page.cartes["haut"].apercu.actif)
         self.assertFalse(page.cartes["bas"].apercu.actif)
-        self.assertEqual(page.cartes["haut"].bouton.text(), "Position actuelle")
+        self.assertEqual(page.cartes["haut"].bouton.text(), "En place")
         self.assertFalse(page.cartes["haut"].bouton.isEnabled())
         self.assertEqual(page.cartes["bas"].bouton.text(), "Choisir")
         self.assertTrue(page.cartes["bas"].bouton.isEnabled())
-        self.assertEqual(page.etat.text(), "La barre est actuellement en haut.")
+        self.assertFalse(page.etat.isVisible())      # la maquette cerclée le dit déjà
         page.close()
 
     def test_un_clic_envoie_l_ordre_puis_attend_la_confirmation(self):
         page = self.ouvrir()
         page.cartes["bas"].bouton.click()
         self.assertEqual(self.demandes, ["bas"])
-        # tant que Plasma n'a pas bougé : message d'attente, boutons bloqués, minuteur en marche
+        # tant que Plasma n'a pas bougé : boutons bloqués, minuteur en marche
         self.assertTrue(page.minuteur.isActive())
-        self.assertIn("se déplace en bas", page.etat.text())
         self.assertFalse(any(carte.bouton.isEnabled() for carte in page.cartes.values()))
         page.verifier()                      # Plasma répond encore « haut »
         self.assertTrue(page.minuteur.isActive())
         self.position = "bas"
         page.verifier()                      # cette fois la barre est en bas
         self.assertFalse(page.minuteur.isActive())
-        self.assertEqual(page.etat.text(), "La barre est maintenant en bas.")
+        self.assertFalse(page.etat.isVisible())
         self.assertTrue(page.cartes["bas"].apercu.actif)
         self.assertFalse(page.cartes["bas"].bouton.isEnabled())
         self.assertTrue(page.cartes["haut"].bouton.isEnabled())
@@ -349,7 +348,7 @@ class PageDuCentre(unittest.TestCase):
         page.fin = 0.0                       # le délai est écoulé
         page.verifier()
         self.assertFalse(page.minuteur.isActive())
-        self.assertIn("est restée en haut", page.etat.text())
+        self.assertIn("n'a pas pu être déplacée", page.etat.text())
         self.assertTrue(page.cartes["haut"].apercu.actif)
         self.assertTrue(page.cartes["bas"].bouton.isEnabled())   # on peut réessayer
         page.close()
@@ -360,7 +359,7 @@ class PageDuCentre(unittest.TestCase):
         self.position = None
         page.verifier()
         self.assertFalse(page.minuteur.isActive())
-        self.assertEqual(page.etat.text(), "La barre est maintenant en bas.")
+        self.assertNotIn("déplacée", page.etat.text())       # pas présenté comme un échec
         page.close()
 
     def test_sans_session_on_le_dit(self):

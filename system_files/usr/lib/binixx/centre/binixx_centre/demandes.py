@@ -31,37 +31,37 @@ ANGLAIS = {"LC_ALL": "C"}       # les outils qu'on lit répondent toujours dans 
 @dataclass(frozen=True)
 class Demande:
     titre: str
-    precision: str
+    precision: str             # vide, sauf ce qu'il faut savoir avant d'accepter : le titre et l'icône suffisent
     icone: str
     direct: bool = False        # rien à confirmer : cela ne change aucun réglage, ou le bureau pose lui-même la question
 
 
 DEMANDES = {
-    "son_couper": Demande("Couper le son", "Haut-parleurs ou casque", "volume"),
-    "son_monter": Demande("Monter le son", "De 20 %", "volume"),
-    "son_baisser": Demande("Baisser le son", "De 20 %", "volume"),
-    "son_panne": Demande("Retrouver le son", "Chercher pourquoi on n'entend rien", "volume"),
-    "luminosite_monter": Demande("Éclairer l'écran", "Plus de lumière", "sun"),
-    "luminosite_baisser": Demande("Adoucir l'écran", "Moins de lumière", "sun"),
-    "sombre": Demande("Passer en couleurs sombres", "Tout le bureau", "moon"),
-    "clair": Demande("Passer en couleurs claires", "Tout le bureau", "sun"),
-    "texte_grand": Demande("Agrandir le texte", "Dans les fenêtres et les menus", "type"),
-    "texte_normal": Demande("Remettre le texte à sa taille", "Dans les fenêtres et les menus", "type"),
-    "barre_bas": Demande("Mettre la barre en bas", "Comme sous Windows", "taskbar"),
-    "barre_haut": Demande("Mettre la barre en haut", "La place d'origine", "taskbar"),
-    "silence": Demande("Couper les notifications", "Pendant 2 heures", "bell"),
-    "silence_fin": Demande("Remettre les notifications", "Tout de suite", "bell"),
-    "bluetooth_oui": Demande("Allumer le Bluetooth", "Casque, souris, enceinte", "bluetooth"),
+    "son_couper": Demande("Couper le son", "", "volume"),
+    "son_monter": Demande("Monter le son", "", "volume"),
+    "son_baisser": Demande("Baisser le son", "", "volume"),
+    "son_panne": Demande("Retrouver le son", "", "volume"),
+    "luminosite_monter": Demande("Éclairer l'écran", "", "sun"),
+    "luminosite_baisser": Demande("Adoucir l'écran", "", "sun"),
+    "sombre": Demande("Passer en couleurs sombres", "", "moon"),
+    "clair": Demande("Passer en couleurs claires", "", "sun"),
+    "texte_grand": Demande("Agrandir le texte", "", "type"),
+    "texte_normal": Demande("Remettre le texte à sa taille", "", "type"),
+    "barre_bas": Demande("Mettre la barre en bas", "", "taskbar"),
+    "barre_haut": Demande("Mettre la barre en haut", "", "taskbar"),
+    "silence": Demande("Couper les notifications 2 heures", "", "bell"),
+    "silence_fin": Demande("Remettre les notifications", "", "bell"),
+    "bluetooth_oui": Demande("Allumer le Bluetooth", "", "bluetooth"),
     "bluetooth_non": Demande("Éteindre le Bluetooth", "Les appareils se déconnectent", "bluetooth"),
-    "internet_panne": Demande("Retrouver Internet", "Chercher d'où vient la panne", "wifi"),
-    "imprimante_panne": Demande("Débloquer l'imprimante", "Chercher ce qui la bloque", "printer"),
-    "lent": Demande("Voir ce qui ralentit le PC", "Trouver l'application la plus lourde", "zap"),
-    "capture": Demande("Photographier l'écran", "Choisir la zone à garder", "image", True),
-    "entourer": Demande("Entourer à l'écran", "Copier le texte d'une image", "type", True),
-    "mises_a_jour": Demande("Mettre le PC à jour", "Ouvrir les mises à jour", "refresh", True),
-    "verrouiller": Demande("Verrouiller", "Il faudra votre mot de passe", "lock", True),
-    "redemarrer": Demande("Redémarrer", "Une confirmation sera demandée", "refresh", True),
-    "eteindre": Demande("Éteindre", "Une confirmation sera demandée", "power", True),
+    "internet_panne": Demande("Retrouver Internet", "", "wifi"),
+    "imprimante_panne": Demande("Débloquer l'imprimante", "", "printer"),
+    "lent": Demande("Voir ce qui ralentit le PC", "", "zap"),
+    "capture": Demande("Photographier l'écran", "", "image", True),
+    "entourer": Demande("Entourer à l'écran", "", "type", True),
+    "mises_a_jour": Demande("Mettre le PC à jour", "", "refresh", True),
+    "verrouiller": Demande("Verrouiller", "", "lock", True),
+    "redemarrer": Demande("Redémarrer", "", "refresh", True),
+    "eteindre": Demande("Éteindre", "", "power", True),
 }
 
 

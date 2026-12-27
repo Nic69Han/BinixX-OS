@@ -177,23 +177,14 @@ class Page(unittest.TestCase):
             self.app.processEvents()
             page.grab().save(os.path.join(CAPTURES, "jeux.png"))
 
-    def test_deux_cartes_graphiques_dont_une_nvidia(self):
-        texte = self.jeux.texte_cartes(*materiel.cartes_graphiques(), variante="")
+    def test_les_cartes_graphiques(self):
+        cartes, _ = materiel.cartes_graphiques()
+        texte = self.jeux.texte_cartes(cartes)
         self.assertIn("Intel Corporation HD Graphics 630", texte)
-        self.assertIn("carte graphique dédiée", texte)
-        self.assertIn("variante NVIDIA", texte)
-
-    def test_la_variante_nvidia_n_a_pas_de_conseil_de_plus(self):
-        cartes, via = materiel.cartes_graphiques()
-        self.assertNotIn("variante NVIDIA", self.jeux.texte_cartes(cartes, via, variante="nvidia"))
-
-    def test_une_seule_carte_ou_aucune(self):
-        une = [{"nom": "AMD Radeon RX 6600", "defaut": True, "dedie": True}]
-        self.assertEqual(self.jeux.texte_cartes(une, True), "Carte graphique : AMD Radeon RX 6600.")
-        self.assertIn("n'a pas pu être identifiée", self.jeux.texte_cartes([], False))
-        # sans switcheroo-control, on ne promet pas une action de clic droit qui n'existerait pas
-        deux = materiel.analyser_lspci(LSPCI)
-        self.assertNotIn("clic droit", self.jeux.texte_cartes(deux, False))
+        self.assertIn("sans pilote NVIDIA", texte)
+        self.assertNotIn("sans pilote", self.jeux.texte_cartes(cartes, "nvidia"))
+        self.assertEqual(self.jeux.texte_cartes([{"nom": "AMD Radeon RX 6600"}]), "AMD Radeon RX 6600")
+        self.assertEqual(self.jeux.texte_cartes([]), "Non identifiée")
 
 
 if __name__ == "__main__":

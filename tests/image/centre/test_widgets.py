@@ -58,17 +58,17 @@ class Elements(unittest.TestCase):
         self.assertIn("Un widget à moi", textes)
         self.assertNotIn("ignoré", textes)
 
-    def test_une_carte_haute_a_son_bouton(self):
-        carte = self.widgets.carte_haute("Titre", "Corps", "Aller", lambda: None, "home")
-        self.assertEqual(carte.bouton.text(), "Aller")
-        self.assertEqual(carte.bouton.objectName(), "primary")
+    def test_toute_la_tuile_se_clique(self):
+        appels = []
+        tuile = self.widgets.Tuile("Titre", lambda: appels.append(1), "home")
+        tuile.click()
+        self.assertEqual((appels, tuile.accessibleName(), self.textes(tuile)[-1]), ([1], "Titre", "Titre"))
 
-    def test_l_entete_porte_titre_texte_et_elements(self):
-        entete = self.widgets.entete("Mon titre", "Mon texte", "search", self.theme.ACCENTS["orange"])
+    def test_l_entete_porte_titre_et_elements(self):
+        entete = self.widgets.entete("Mon titre", "search", self.theme.ACCENTS["orange"])
         champ = self.widgets.recherche("Chercher…")
         entete.ajouter(champ)
         self.assertEqual(entete.titre.text(), "Mon titre")
-        self.assertEqual(entete.texte.text(), "Mon texte")
         self.assertEqual(champ.placeholderText(), "Chercher…")
         entete.resize(800, 160)
         entete.show()
@@ -99,7 +99,7 @@ class Elements(unittest.TestCase):
         self.assertFalse(self.widgets.pastille("n-existe-pas", self.theme.ACCENTS["bleu"], 30).isNull())
 
     def test_la_grille_passe_de_trois_colonnes_a_une(self):
-        cartes = [self.widgets.carte_haute(f"Carte {i}", "Texte", "Bouton", lambda: None, "home") for i in range(6)]
+        cartes = [self.widgets.Tuile(f"Tuile {i}", lambda: None, "home") for i in range(6)]
         grille = self.widgets.Grille(cartes, colonnes=3, largeur_min=250)
         fenetre = QWidget()
         from PySide6.QtWidgets import QVBoxLayout
@@ -116,7 +116,7 @@ class Elements(unittest.TestCase):
             fenetre.close()
 
     def test_la_grille_ne_force_pas_la_largeur_de_la_page(self):
-        cartes = [self.widgets.carte_haute(f"Carte {i}", "Texte", "Bouton", lambda: None, "home") for i in range(3)]
+        cartes = [self.widgets.Tuile(f"Tuile {i}", lambda: None, "home") for i in range(3)]
         grille = self.widgets.Grille(cartes, colonnes=3, largeur_min=250)
         self.assertLessEqual(grille.minimumSizeHint().width(), 250)
 
@@ -174,10 +174,10 @@ class Pages(unittest.TestCase):
 
     def test_les_cartes_de_l_accueil_ont_icone_et_couleur(self):
         from binixx_centre.pages import accueil
-        for titre, _, bouton, action, icone, couleurs in accueil.CARTES:
+        for titre, action, icone, couleurs in accueil.TUILES:
             self.assertIn(icone, self.icones.ICONES, titre)
             self.assertIn(couleurs, self.theme.ACCENTS.values(), titre)
-            self.assertTrue(callable(action) and bouton)
+            self.assertTrue(callable(action))
 
 
 if __name__ == "__main__":

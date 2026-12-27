@@ -375,7 +375,7 @@ class PageDuCentre(unittest.TestCase):
         page = self.ouvrir(None, code=1)
         self.assertEqual(page.mode, "inconnu")
         self.assertFalse(page.bouton.isVisible())
-        self.assertIn("n'a pas pu être lu", page.message.text())
+        self.assertIn("illisible", page.message.text())
         self.assertFalse(page.carte_precedente.isVisible())
         page.close()
 
@@ -420,7 +420,7 @@ class PageDuCentre(unittest.TestCase):
         self.reponses.append((0, json.dumps(reponse)))
         page.bouton.click()
         self.assertEqual(page.mode, "a_jour")
-        self.assertEqual(page.message.text(), "Votre PC est à jour.")
+        self.assertEqual(page.message.text(), "✓ À jour")
         self.assertEqual(page.bouton.text(), "Rechercher à nouveau")
         page.close()
 
@@ -458,7 +458,6 @@ class PageDuCentre(unittest.TestCase):
         page.installer()
         self.assertEqual(page.mode, "echec")
         self.assertIn("code 5", page.message.text())
-        self.assertIn("Rien n'a changé", page.message.text())
         page.close()
 
     def test_revenir_en_arriere_demande_confirmation(self):
@@ -475,7 +474,7 @@ class PageDuCentre(unittest.TestCase):
         page.bouton_retour.click()
         self.assertEqual(self.commandes[-2], ["pkexec", "/usr/libexec/binixx/binixx-mises-a-jour", "retour"])
         self.assertEqual(page.mode, "retour")
-        self.assertIn("version précédente reviendra", page.message.text())
+        self.assertIn("Version précédente prête", page.message.text())
         self.assertEqual(page.bouton.text(), "Redémarrer maintenant")
         self.assertFalse(page.bouton_retour.isEnabled())
         page.bouton.click()

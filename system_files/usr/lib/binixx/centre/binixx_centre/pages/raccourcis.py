@@ -92,8 +92,6 @@ def ligne(element):
     action.setObjectName("cardTitle")
     action.setWordWrap(True)
     colonne.addWidget(action)
-    if element.precision:
-        colonne.addWidget(widgets.discret(element.precision))
     corps.addLayout(colonne, 1)
     cadre.element = element
     return cadre
@@ -117,11 +115,8 @@ class Page(QWidget):
         retour.clicked.connect(lambda: centre.show_page("parametres"))
         page.addWidget(retour, 0, Qt.AlignLeft)
 
-        tete = widgets.entete(
-            "Raccourcis clavier",
-            "Les combinaisons de Windows que vous avez dans les doigts marchent aussi ici. La touche Windows est celle "
-            "du menu Démarrer.", ICONE, ACCENT)
-        self.recherche = widgets.recherche("Chercher un raccourci : « fichiers », « capture », « verrouiller »…")
+        tete = widgets.entete("Raccourcis clavier", ICONE, ACCENT)
+        self.recherche = widgets.recherche("Rechercher un raccourci")
         self.recherche.textChanged.connect(self.filtrer)
         tete.ajouter(self.recherche)
         page.addWidget(tete)
@@ -135,7 +130,7 @@ class Page(QWidget):
                 self.lignes.append(rangee)
                 page.addWidget(rangee)
 
-        self.vide = QLabel("Aucun raccourci ne correspond. Essayez un autre mot.")
+        self.vide = QLabel("Aucun résultat")
         self.vide.setAlignment(Qt.AlignCenter)
         self.vide.setContentsMargins(0, 20, 0, 20)
         self.vide.hide()
@@ -145,15 +140,8 @@ class Page(QWidget):
         pied = QVBoxLayout(self.pied)
         pied.setContentsMargins(0, 0, 0, 0)
         pied.setSpacing(12)
-        pied.addWidget(widgets.section("Les mêmes qu'ailleurs", ACCENT))
-        pied.addWidget(widgets.carte(
-            "Copier, couper, coller, annuler",
-            "Ctrl + C, Ctrl + X, Ctrl + V et Ctrl + Z marchent dans toutes les applications, comme Ctrl + F pour "
-            "chercher, Ctrl + S pour enregistrer et Ctrl + A pour tout sélectionner.", icone="edit", couleurs=ACCENT))
         self.personnaliser = widgets.carte(
-            "Changer ou ajouter un raccourci",
-            "Dans la Configuration du système, on peut modifier chaque raccourci ou en créer de nouveaux.",
-            "Personnaliser", lambda: launch.open_settings("kcm_keys"), icone="keyboard", couleurs=ACCENT)
+            "Changer ou ajouter un raccourci", "", "Personnaliser", lambda: launch.open_settings("kcm_keys"), icone="keyboard", couleurs=ACCENT)
         pied.addWidget(self.personnaliser)
         page.addWidget(self.pied)
         page.addStretch(1)

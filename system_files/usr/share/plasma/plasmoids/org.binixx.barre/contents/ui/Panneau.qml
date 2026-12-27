@@ -520,7 +520,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         visible: panneau.cherche && !panneau.enRecherche && panneau.groupes.length === 0
-                        text: "Rien trouvé. Essayez un autre mot."
+                        text: "Aucun résultat"
                         font { family: panneau.police; pixelSize: 15 }
                         color: panneau.doux
                     }

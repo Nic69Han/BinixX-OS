@@ -293,7 +293,7 @@ class PageDuCentre(unittest.TestCase):
         self.assertEqual(page.valeur.text(), "100 %")
         self.assertFalse(page.appliquer.isEnabled())
         self.assertFalse(page.retablir.isEnabled())
-        self.assertIn("taille d'origine", page.etat.text())
+        self.assertFalse(page.etat.isVisible())
         page.close()
 
     def test_le_curseur_change_l_apercu_sans_rien_appliquer(self):
@@ -307,13 +307,13 @@ class PageDuCentre(unittest.TestCase):
         self.assertEqual(self.faux.commandes, [])           # rien n'a été écrit
         page.close()
 
-    def test_appliquer_ecrit_les_polices_et_le_dit(self):
+    def test_appliquer_ecrit_les_polices(self):
         page = self.ouvrir()
         page.curseur.setValue(150)
         page.appliquer.click()
         self.assertEqual(self.faux.valeurs[("General", "font")], "Inter,15," + STYLE)
         self.assertEqual(page.actuel, 150)
-        self.assertIn("150 %", page.etat.text())
+        self.assertFalse(page.etat.isVisible())
         self.assertFalse(page.appliquer.isEnabled())
         self.assertTrue(page.retablir.isEnabled())
         page.close()
@@ -326,14 +326,14 @@ class PageDuCentre(unittest.TestCase):
         self.assertEqual(page.curseur.value(), 100)
         self.assertEqual(page.actuel, 100)
         self.assertNotIn(("General", "font"), self.faux.valeurs)
-        self.assertIn("d'origine", page.etat.text())
+        self.assertFalse(page.etat.isVisible())
         page.close()
 
     def test_la_page_s_ouvre_sur_la_taille_deja_appliquee(self):
         T.appliquer(130, self.faux, self.marqueur)
         page = self.ouvrir()
         self.assertEqual(page.curseur.value(), 130)
-        self.assertIn("130 %", page.etat.text())
+        self.assertFalse(page.etat.isVisible())
         self.assertTrue(page.retablir.isEnabled())
         page.close()
 

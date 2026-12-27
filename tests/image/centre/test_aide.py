@@ -190,21 +190,18 @@ class RetourALaVersionPrecedente(unittest.TestCase):
         ouvertes = []
         centre = type("Centre", (), {"show_page": lambda self, cle: ouvertes.append(cle)})()
         page = aide.build(centre)
-        bouton = next(b for b in page.findChildren(QPushButton) if b.text() == "Ouvrir les mises à jour")
+        bouton = next(b for b in page.findChildren(QPushButton) if b.text() == "Revenir en arrière")
         bouton.click()
         self.assertEqual(ouvertes, [mises_a_jour.KEY])
         self.assertEqual(mises_a_jour.KEY, "mises_a_jour")
         del app
 
-    def test_le_texte_dit_ou_cliquer_et_ne_parle_plus_de_cockpit(self):
+    def test_on_ne_parle_plus_de_cockpit(self):
         from binixx_centre.pages import aide
 
-        titre, texte, bouton, action = next(p for p in aide.PROBLEMES if p[3] == "retour")
-        self.assertIn("Paramètres → Mises à jour du système → « Revenir en arrière »", texte)
-        self.assertEqual(bouton, "Ouvrir les mises à jour")
         for p in aide.PROBLEMES:
             self.assertNotIn("9090", " ".join(p))
-            self.assertNotIn("Administration du PC", p[1] if p[3] == "retour" else "")
+            self.assertNotIn("Administration du PC", " ".join(p))
 
 
 if __name__ == "__main__":

@@ -145,7 +145,7 @@ class Fenetre(unittest.TestCase):
         self.assertEqual(self.lancees(), ["remotes --system --columns=name",
                                           f"install --system --noninteractive --assumeyes flathub {LUTRIS}"])
         self.assertTrue(fenetre.reussi)
-        self.assertEqual(fenetre.statut.text(), "✓ Lutris est installé. Vous le trouverez dans le menu des applications.")
+        self.assertEqual(fenetre.statut.text(), "✓ Lutris est installé")
         self.assertEqual(self.visibles(fenetre), {"discover": False, "reessayer": False, "ouvrir": True})
         self.assertEqual(fenetre.fermer.text(), "Fermer")
         self.assertTrue(fenetre.progression.isHidden())

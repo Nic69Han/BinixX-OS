@@ -28,7 +28,6 @@ QListWidget#resultats::item:selected {{ background: rgba(12,110,238,0.22); }}
 QLabel#rechercheCategorie {{ font-size: 8.5pt; font-weight: 700; padding: 8px 8px 2px 8px; background: transparent; }}
 QLabel#resultatTitre {{ font-size: 10.5pt; font-weight: 600; background: transparent; }}
 QLabel#resultatPrecision {{ font-size: 8.5pt; background: transparent; }}
-QLabel#rechercheAide {{ padding: 4px 14px 10px 14px; background: transparent; }}
 """
 
 
@@ -68,17 +67,11 @@ class Fenetre(QWidget):
         colonne = QVBoxLayout(self.panneau)
         colonne.setContentsMargins(14, 14, 14, 12)
         colonne.setSpacing(8)
-        self.champ = widgets.recherche("Applications, réglages, logiciels Windows, fichiers…", hauteur=52)
+        self.champ = widgets.recherche("Rechercher", hauteur=52)
         self.champ.setMaximumWidth(16777215)
         self.champ.textChanged.connect(self._frappe)
         self.champ.installEventFilter(self)
         colonne.addWidget(self.champ)
-        self.aide = QLabel("Tapez le nom d'une application, d'un réglage (« wifi », « imprimante »), d'un logiciel que "
-                           "vous utilisiez sous Windows (« Word », « Photoshop ») ou d'un fichier.")
-        self.aide.setObjectName("rechercheAide")
-        self.aide.setWordWrap(True)
-        self.aide.setForegroundRole(QPalette.PlaceholderText)
-        colonne.addWidget(self.aide)
         self.liste = QListWidget()
         self.liste.setObjectName("resultats")
         self.liste.setIconSize(QSize(32, 32))
@@ -97,7 +90,7 @@ class Fenetre(QWidget):
 
     @staticmethod
     def _sujets_d_aide():
-        """Les cas d'aide du Centre (titre, explication), pour qu'on les trouve en cherchant « imprimante » ou « lent »."""
+        """Les cas d'aide du Centre (titre, mots de recherche), pour qu'on les trouve en cherchant « imprimante » ou « lent »."""
         try:
             from .pages import aide
             return [(titre, texte) for titre, texte, _bouton, _action in aide.PROBLEMES]
@@ -120,7 +113,6 @@ class Fenetre(QWidget):
         total = sum(self.liste.sizeHintForRow(i) for i in range(self.liste.count()))
         self.liste.setVisible(self.liste.count() > 0)
         self.liste.setFixedHeight(min(total + 6, HAUTEUR_MAX - 90) if self.liste.count() else 0)
-        self.aide.setVisible(self.liste.count() == 0 and not self.champ.text().strip())
         self.adjustSize()
 
     def afficher(self, groupes):

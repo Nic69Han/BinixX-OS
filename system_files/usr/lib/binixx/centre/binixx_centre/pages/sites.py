@@ -24,10 +24,7 @@ class Page(QWidget):
         retour.setCursor(Qt.PointingHandCursor)
         retour.clicked.connect(lambda: centre.show_page("applications"))
         page.addWidget(retour, 0, Qt.AlignLeft)
-        page.addWidget(widgets.entete(
-            "Un site en application", "Votre banque, les impôts, le logiciel de votre entreprise : le site s'ouvre dans sa propre fenêtre, "
-                                      "avec son icône dans le menu et dans la barre.", ICONE, ACCENT))
-        page.addWidget(widgets.section("Ajouter un site", ACCENT))
+        page.addWidget(widgets.entete("Un site en application", ICONE, ACCENT))
         cadre = QFrame()
         cadre.setObjectName("card")
         colonne = QVBoxLayout(cadre)
@@ -87,16 +84,16 @@ class Page(QWidget):
             self.message.setText(str(erreur))
             return
         except OSError:
-            self.message.setText("L'application n'a pas pu être enregistrée dans votre dossier personnel.")
+            self.message.setText("L'application n'a pas pu être enregistrée.")
             return
         self.adresse.clear()
         self.nom.clear()
-        self.message.setText(f"« {site['nom']} » est dans le menu.")
+        self.message.setText(f"✓ {site['nom']}")
         self.actualiser()
 
     def retirer(self, site):
         sites.retirer(site["chemin"])
-        self.message.setText(f"« {site['nom']} » n'est plus dans le menu. Votre compte sur le site n'est pas touché.")
+        self.message.setText("")
         self.actualiser()
 
     def actualiser(self):

@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from . import catalogue, icones
 
 PARAMETRES = "/usr/share/binixx/parametres/parametres.tsv"
-TYPES = ("kcm", "page", "app", "flatpak", "discover", "info")
+TYPES = ("kcm", "page", "app", "flatpak", "discover")
 MODES_DISCOVER = ("installed", "update", "browse")
 KCM = re.compile(r"^kcm[_A-Za-z0-9-]+$")  # « kcm_kscreen », mais aussi « kcmspellchecking »
 CLE_PAGE = re.compile(r"^[a-z][a-z0-9_]*$")
@@ -41,8 +41,6 @@ def charger(chemin=None):
             if not ligne or ligne.startswith("#"):
                 continue
             champs = ligne.split("\t")
-            if len(champs) == 6 and champs[5] == "info":  # la cible vide peut ne pas avoir sa tabulation
-                champs.append("")
             if len(champs) != 7:
                 raise ValueError(f"{chemin}:{numero} : {len(champs)} colonnes au lieu de 7")
             categorie, nom, alias, explication, icone, type_, cible = champs
@@ -55,8 +53,6 @@ def charger(chemin=None):
                 raise ValueError(f"{chemin}:{numero} : cible « {cible} » invalide pour le type {type_}")
             if type_ == "discover" and cible not in MODES_DISCOVER:
                 raise ValueError(f"{chemin}:{numero} : mode Discover « {cible} » inconnu")
-            if type_ == "info" and cible:
-                raise ValueError(f"{chemin}:{numero} : une ligne « info » n'a pas de cible")
             if not categorie or not nom or not explication:
                 raise ValueError(f"{chemin}:{numero} : catégorie, réglage et explication sont obligatoires")
             reglages.append(Reglage(categorie, nom, tuple(a for a in alias.split(";") if a), explication, icone, type_, cible))

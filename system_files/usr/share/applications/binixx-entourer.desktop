@@ -1,13 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Entourer à l'écran
-GenericName=Copier le texte d'une image
-Comment=Entourez quelque chose à l'écran pour en copier le texte ou l'image (touches Windows + Maj + T)
 Exec=/usr/libexec/binixx/binixx-entourer
 Icon=edit-select-lasso
 Terminal=false
 Categories=Utility;
-Keywords=entourer;copier le texte;extraire;ocr;text extractor;extracteur de texte;capture;image;lire;
+Keywords=entourer;copier le texte;extraire;ocr;text extractor;extracteur de texte;capture;image;lire;écran;windows;
 X-KDE-Shortcuts=Meta+Shift+T
 StartupNotify=false
 StartupWMClass=binixx-entourer

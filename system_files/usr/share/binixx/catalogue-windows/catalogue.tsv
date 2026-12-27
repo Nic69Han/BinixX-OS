@@ -62,7 +62,7 @@ Antivirus (Defender, Norton, Kaspersky…)	antivirus;defender;norton;kaspersky;a
 TeamViewer	teamviewer;assistance;bureau à distance;prise en main	Accès à distance	flatpak	com.rustdesk.RustDesk	RustDesk	TeamViewer n'existe pas en Flatpak : RustDesk (libre) ou AnyDesk font la même chose.
 AnyDesk	anydesk;bureau à distance	Accès à distance	flatpak	com.anydesk.Anydesk	AnyDesk	
 Bureau à distance Windows (RDP)	rdp;mstsc;bureau à distance;connexion bureau	Accès à distance	flatpak	org.remmina.Remmina	Bureau à distance	Se connecte aux postes et serveurs Windows.
-VPN d'entreprise	vpn;cisco;anyconnect;openvpn;wireguard	Accès à distance	inclus	systemsettings	Configuration du système → Réseaux	Prend en charge OpenVPN, WireGuard, L2TP, SSTP et IPsec.
+VPN d'entreprise	vpn;cisco;anyconnect;openvpn;wireguard	Accès à distance	inclus	systemsettings	Paramètres réseau	Prend en charge OpenVPN, WireGuard, L2TP, SSTP et IPsec.
 Visual Studio Code	vscode;code;programmation;développement	Développement	flatpak	com.visualstudio.code	Visual Studio Code	
 Git (GitHub Desktop)	git;github;gitlab	Développement	flatpak	io.github.shiftey.Desktop	GitHub Desktop	
 Steam	steam;jeux;valve	Jeux	flatpak	com.valvesoftware.Steam	Steam	Des milliers de jeux Windows fonctionnent grâce à Proton, intégré à Steam : activez-le dans les réglages de Steam si un jeu ne démarre pas.

@@ -20,7 +20,6 @@ LARGEUR_PANNEAU = 310
 MARGE = 10                  # on entoure rarement au plus près : un peu d'air autour du tracé
 PETIT = 14                  # en dessous, c'est un clic, pas un tracé
 MERCI_MS = 1500
-AIDE = "Entourez quelque chose   ·   Échap pour quitter"
 
 
 def pour_la_lecture(image):
@@ -63,7 +62,8 @@ QPushButton#choix:hover {{ background: {survol}; }}
 QPushButton#choix:focus {{ border-color: {plein}; }}
 QPushButton#choix[plein="true"] {{ background: {plein}; color: {sur_plein}; font-weight: 600; }}
 QPushButton#choix[plein="true"]:focus {{ border-color: {encre}; }}
-QLabel#aide {{ background: rgba(15,18,30,0.86); color: #FFFFFF; border-radius: 19px; padding: 10px 20px; font-size: 10.5pt; }}
+QPushButton#quitter {{ background: rgba(15,18,30,0.86); color: #FFFFFF; border: none; border-radius: 22px; font-size: 14pt; outline: none; }}
+QPushButton#quitter:hover {{ background: #C42B1C; }}
 """, encre, sur_plein
 
 
@@ -83,8 +83,13 @@ class Fenetre(QWidget):
         self.lire = lire or self.lancer_lecture
         feuille, self.encre, self.sur_plein = style(sombre)
         self.setStyleSheet(feuille)
-        self.aide = QLabel(AIDE, self)
-        self.aide.setObjectName("aide")
+        self.quitter = QPushButton("✕", self)
+        self.quitter.setObjectName("quitter")
+        self.quitter.setAccessibleName("Fermer")
+        self.quitter.setCursor(QCursor(Qt.ArrowCursor))
+        self.quitter.setFocusPolicy(Qt.NoFocus)
+        self.quitter.setFixedSize(44, 44)
+        self.quitter.clicked.connect(self.close)
         self.panneau = QFrame(self)
         self.panneau.setObjectName("panneau")
         self.panneau.setCursor(QCursor(Qt.ArrowCursor))
@@ -141,9 +146,7 @@ class Fenetre(QWidget):
 
     def resizeEvent(self, evenement):
         super().resizeEvent(evenement)
-        self.aide.adjustSize()
-        self.aide.setFixedHeight(42)
-        self.aide.move((self.width() - self.aide.width()) // 2, 24)
+        self.quitter.move(self.width() - self.quitter.width() - 24, 24)
         if self.zone is not None:
             self.placer()
 
@@ -176,14 +179,14 @@ class Fenetre(QWidget):
         self.arreter_lecture()
         self.trace, self.zone, self.image, self.texte = [], None, None, ""
         self.panneau.hide()
-        self.aide.show()
+        self.quitter.show()
         self.setFocus()
         self.update()
 
     def choisir(self, zone):
         self.zone = zone.intersected(QRectF(self.rect()))
         self.image = self.decouper(self.zone)
-        self.aide.hide()
+        self.quitter.hide()
         self.montrer("Je lis…", [])
         self.update()
         self.lire(self.image)

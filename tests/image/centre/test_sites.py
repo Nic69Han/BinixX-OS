@@ -122,7 +122,7 @@ class LaPage(unittest.TestCase):
             page.adresse.setText("www.impots.gouv.fr")
             self.assertEqual(page.nom.placeholderText(), "Impots")
             page.bouton.click()
-            self.assertIn("est dans le menu", page.message.text())
+            self.assertIn("✓ Impots", page.message.text())
             self.assertEqual((page.adresse.text(), len(page.lignes), page.titre.isHidden()), ("", 1, False))
             with mock.patch.object(page_sites.launch, "open_desktop_file") as ouvrir:
                 page.lignes[0].bouton.click()

@@ -122,10 +122,10 @@ class Lecture(unittest.TestCase):
             p.charger(self.ecrire(ligne + "\n"))
         self.assertIn(morceau, str(erreur.exception))
 
-    def test_ligne_valide_et_info_sans_tabulation_finale(self):
-        reglages = p.charger(self.ecrire("# commentaire\n\nC\tA\tx;y\tExplication.\tmonitor\tkcm\tkcm_a\nC\tB\tz\tTexte.\tinfo\tinfo\n"))
+    def test_ligne_valide(self):
+        reglages = p.charger(self.ecrire("# commentaire\n\nC\tA\tx;y\tExplication.\tmonitor\tkcm\tkcm_a\n"))
         self.assertEqual([(r.nom, r.icone, r.type, r.cible) for r in reglages],
-                         [("A", "monitor", "kcm", "kcm_a"), ("B", "info", "info", "")])
+                         [("A", "monitor", "kcm", "kcm_a")])
 
     def test_lignes_refusees(self):
         self.refuse("C\tA\tx\tE.\tmonitor\tkcm", "colonnes")
@@ -136,7 +136,7 @@ class Lecture(unittest.TestCase):
         self.refuse("C\tA\tx\tE.\tmonitor\tpage\t../aide", "invalide")
         self.refuse("C\tA\tx\tE.\tmonitor\tdiscover\tbrowse; id", "Discover")
         self.refuse("C\tA\tx\tE.\tmonitor\tflatpak\t-y", "invalide")
-        self.refuse("C\tA\tx\tE.\tmonitor\tinfo\tkcm_a", "info")
+        self.refuse("C\tA\tx\tE.\tmonitor\tinfo\t", "info")       # une ligne qui n'ouvre rien n'a pas sa place
         self.refuse("C\tA\tx\tE.\ticone-inconnue\tkcm\tkcm_a", "icône")
         self.refuse("\tA\tx\tE.\tmonitor\tkcm\tkcm_a", "obligatoires")
 
@@ -214,16 +214,6 @@ class Modules(unittest.TestCase):
         self.assertIn("Protéger mes données", noms)  # page du Centre : jamais masquée
         self.assertEqual(len(p.visibles(reglages, None)), len(reglages))
 
-    def test_une_ligne_info_n_est_jamais_masquee(self):
-        explication = p.charger(self._ecrire("C\tB\tz\tTexte.\tinfo\tinfo\n"))
-        self.assertEqual(p.visibles(explication, set()), explication)
-
-    def _ecrire(self, contenu):
-        fichier = tempfile.NamedTemporaryFile("w", suffix=".tsv", delete=False, encoding="utf-8")
-        self.addCleanup(os.unlink, fichier.name)
-        fichier.write(contenu)
-        fichier.close()
-        return fichier.name
 
 
 @unittest.skipUnless(AVEC_QT, "PySide6 absent")
@@ -330,7 +320,6 @@ class Page(unittest.TestCase):
         self.assertEqual(page.tuiles[0].reglage.nom, "Bluetooth")
         self.assertEqual(page.liste.currentRow(), -1)  # aucune catégorie choisie pendant la recherche
         self.assertEqual(page.entete.text(), "Résultats")
-        self.assertIn("résultat(s) pour « Bluetooth »", page.compte.text())
         page.recherche.setText("")
         self.assertEqual(page.categorie_courante(), "Système")
         page.recherche.setText("zzzzqqqq")
@@ -350,20 +339,11 @@ class Page(unittest.TestCase):
         self.carte(page, "Applications installées").click()
         self.assertEqual(self.lances[-1], ["plasma-discover", "--mode", "installed"])
 
-    def test_une_explication_n_est_pas_cliquable(self):
-        fichier = tempfile.NamedTemporaryFile("w", suffix=".tsv", delete=False, encoding="utf-8")
-        self.addCleanup(os.unlink, fichier.name)
-        fichier.write("Système\tUne explication\texplication\tRien à ouvrir ici.\tmonitor\tinfo\t\n"
-                      "Système\tAffichage\técran\tÉcrans.\tmonitor\tkcm\tkcm_kscreen\n")
-        fichier.close()
-        os.environ["BINIXX_PARAMETRES"] = fichier.name
+    def test_une_tuile_ne_montre_pas_l_explication(self):
+        from PySide6.QtWidgets import QLabel
         page = self.module.build(self.centre)
-        info = self.carte(page, "Une explication")
-        self.assertFalse(info.actionnable)
-        self.assertTrue(info.property("info"))
-        info.click()
-        self.assertEqual(self.lances, [])
-        self.assertTrue(self.carte(page, "Affichage").actionnable)
+        tuile = self.carte(page, "Affichage")
+        self.assertEqual([e.text() for e in tuile.findChildren(QLabel) if e.text()], ["Affichage"])
 
     def test_la_barre_des_taches_ouvre_sa_page(self):
         page = self.module.build(self.centre)
@@ -402,7 +382,7 @@ class Page(unittest.TestCase):
     def test_les_reglages_avances_ouvrent_la_configuration_du_systeme(self):
         page = self.module.build(self.centre)
         from PySide6.QtWidgets import QPushButton
-        bouton = next(b for b in page.findChildren(QPushButton) if b.text().startswith("Tous les réglages avancés"))
+        bouton = next(b for b in page.findChildren(QPushButton) if b.text().startswith("Réglages avancés"))
         bouton.click()
         self.assertEqual(self.lances[-1], ["systemsettings"])
 

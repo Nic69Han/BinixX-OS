@@ -44,7 +44,7 @@ def modules_installes():
 
 
 class Tuile(QFrame):
-    """Une tuile cliquable (souris, ou Entrée et Espace au clavier) : pictogramme coloré, nom, explication."""
+    """Une tuile cliquable (souris, ou Entrée et Espace au clavier) : pictogramme coloré et nom."""
 
     clicked = Signal()
 
@@ -56,14 +56,13 @@ class Tuile(QFrame):
         self.actionnable = action is not None
         couleurs = COULEURS.get(reglage.categorie, PAR_DEFAUT)
         self.setObjectName("tuile")
-        self.setMinimumHeight(88)
+        self.setMinimumHeight(74)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)
         if self.actionnable:
             self.setCursor(Qt.PointingHandCursor)
             self.setFocusPolicy(Qt.StrongFocus)
             self.clicked.connect(action)
-        else:
-            self.setProperty("info", True)  # une explication : cadre en pointillés, rien à ouvrir
+
 
         ligne = QHBoxLayout(self)
         ligne.setContentsMargins(16, 14, 16, 14)
@@ -71,10 +70,11 @@ class Tuile(QFrame):
         icone = QLabel()
         icone.setPixmap(pastille(reglage.icone, couleurs, 46))
         icone.setFixedSize(46, 46)
-        ligne.addWidget(icone, 0, Qt.AlignTop)
+        ligne.addWidget(icone, 0, Qt.AlignVCenter)
 
         colonne = QVBoxLayout()
         colonne.setSpacing(2)
+        colonne.setAlignment(Qt.AlignVCenter)
         if avec_categorie:
             categorie = QLabel(reglage.categorie.upper())
             categorie.setObjectName("tuileCategorie")
@@ -83,13 +83,7 @@ class Tuile(QFrame):
         titre = QLabel(reglage.nom)
         titre.setObjectName("tuileTitre")
         titre.setWordWrap(True)
-        texte = QLabel(reglage.explication)
-        texte.setObjectName("tuileTexte")
-        texte.setWordWrap(True)
-        texte.setForegroundRole(QPalette.PlaceholderText)
         colonne.addWidget(titre)
-        colonne.addWidget(texte)
-        colonne.addStretch(1)
         ligne.addLayout(colonne, 1)
 
         if self.actionnable:
@@ -167,8 +161,8 @@ class Page(QWidget):
         racine.setSpacing(16)
 
         # En-tête : un dégradé à la couleur de la page et une grande barre de recherche arrondie
-        hero = widgets.entete("Paramètres", "Tous les réglages de ce PC, classés comme dans Windows.", ICONE, ACCENT)
-        self.recherche = widgets.recherche("Rechercher un paramètre : Bluetooth, imprimante, fond d'écran, mot de passe…")
+        hero = widgets.entete("Paramètres", ICONE, ACCENT)
+        self.recherche = widgets.recherche("Rechercher un paramètre")
         self.recherche.textChanged.connect(self.afficher)
         hero.ajouter(self.recherche)
         racine.addWidget(hero)
@@ -195,10 +189,7 @@ class Page(QWidget):
         droite.setSpacing(8)
         self.entete = widgets.section("", ACCENT)
         self.entete.setStyleSheet("font-size: 16pt;")
-        self.compte = QLabel()
-        self.compte.setForegroundRole(QPalette.PlaceholderText)
         droite.addWidget(self.entete)
-        droite.addWidget(self.compte)
         self.contenu = QWidget()
         self.grille = QGridLayout(self.contenu)
         self.grille.setContentsMargins(0, 8, 8, 8)
@@ -214,7 +205,7 @@ class Page(QWidget):
         racine.addLayout(corps, 1)
 
         bas = QHBoxLayout()
-        avance = QPushButton("Tous les réglages avancés (Configuration du système)   ›")
+        avance = QPushButton("Réglages avancés   ›")
         avance.setObjectName("lien")
         avance.setCursor(Qt.PointingHandCursor)
         avance.clicked.connect(lambda _=False: launch.open_settings())
@@ -243,10 +234,7 @@ class Page(QWidget):
             trouves = parametres.chercher(self.reglages, requete)
             self.entete.setText("Résultats")
             self.entete.colorer(ACCENT)
-            self.compte.setText(f"{len(trouves)} résultat(s) pour « {requete} »" if trouves else "")
-            self._remplir(trouves, "" if trouves else
-                          "Aucun paramètre ne correspond à « " + requete + " ». Essayez un autre mot, ou ouvrez les "
-                          "réglages avancés en bas de la page.", avec_categorie=True)
+            self._remplir(trouves, "" if trouves else "Aucun résultat", avec_categorie=True)
             return
         categorie = self.categorie_courante()
         if not categorie and self.liste.count():
@@ -257,7 +245,6 @@ class Page(QWidget):
         du_groupe = parametres.de_la_categorie(self.reglages, categorie)
         self.entete.setText(categorie)
         self.entete.colorer(COULEURS.get(categorie, PAR_DEFAUT))
-        self.compte.setText(f"{len(du_groupe)} réglage(s)" if du_groupe else "")
         self._remplir(du_groupe, f"Les paramètres n'ont pas pu être lus : {self.erreur}" if self.erreur else "")
 
     def _remplir(self, reglages, message, avec_categorie=False):
@@ -304,9 +291,7 @@ class Page(QWidget):
     # --- ce qu'un clic déclenche ------------------------------------------------------------------------------------
 
     def _action(self, reglage):
-        """(étiquette, fonction) ; (None, None) quand l'explication suffit."""
-        if reglage.type == "info":
-            return None, None
+        """(étiquette, fonction) ; selon le type du réglage."""
         if reglage.type == "flatpak" and reglage.cible not in self.installees:
             return "Installer", lambda c=reglage.cible: launch.install_application(c)
         return "Ouvrir", lambda r=reglage: self.ouvrir(r)

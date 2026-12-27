@@ -997,14 +997,14 @@ class PageDuCentre(unittest.TestCase):
             self.assertEqual(page.cartes[cle].bouton.text(), "Choisir")
             self.assertTrue(page.cartes[cle].bouton.isEnabled())
             self.assertFalse(page.cartes[cle].apercu.actif)
-        self.assertIn("Aube", page.etat.text())
+        self.assertFalse(page.etat.isVisible())      # la maquette cerclée et le bouton le disent déjà
         self.assertEqual(page.grand.bouton.text(), "Activer")
         page.close()
 
-    def test_des_couleurs_personnalisees_sont_dites(self):
+    def test_des_couleurs_personnalisees_ne_marquent_aucune_ambiance(self):
         self.faux.valeurs[("kdeglobals", "General", "ColorScheme")] = "MonSchema"
         page = self.ouvrir()
-        self.assertIn("personnalisées", page.etat.text())
+        self.assertFalse(page.etat.isVisible())
         for carte in page.cartes.values():
             self.assertEqual(carte.bouton.text(), "Choisir")
         page.close()
@@ -1016,7 +1016,7 @@ class PageDuCentre(unittest.TestCase):
         self.assertEqual(page.cartes["nuit"].bouton.text(), "En place")
         self.assertEqual(page.cartes["aube"].bouton.text(), "Choisir")
         self.assertTrue(page.cartes["aube"].bouton.isEnabled())
-        self.assertIn("« Nuit » est en place", page.etat.text())
+        self.assertFalse(page.etat.isVisible())
         page.close()
 
     def test_choisir_le_contraste_eleve(self):
@@ -1032,7 +1032,6 @@ class PageDuCentre(unittest.TestCase):
         page.auto.bouton.click()
         self.assertEqual(self.faux.valeurs[AUTO], "true")
         self.assertEqual(page.auto.bouton.text(), "Désactiver")
-        self.assertIn("en ce moment : Aube", page.etat.text())
         # l'allure du moment peut être gardée : c'est couper la bascule
         self.assertEqual(page.cartes["aube"].bouton.text(), "Garder celle-ci")
         self.assertTrue(page.cartes["aube"].bouton.isEnabled())
@@ -1040,16 +1039,15 @@ class PageDuCentre(unittest.TestCase):
         self.assertEqual(self.faux.valeurs[AUTO], "false")
         self.assertEqual(page.auto.bouton.text(), "Activer")
         self.assertEqual(page.cartes["aube"].bouton.text(), "En place")
-        self.assertIn("coupé", page.etat.text())
         page.close()
 
     def test_la_page_dit_que_la_bascule_est_active(self):
         self.faux.valeurs[AUTO] = "true"
         page = self.ouvrir()
-        self.assertIn("Aube le jour, Nuit le soir", page.etat.text())
+        self.assertEqual(page.auto.bouton.text(), "Désactiver")
         page.auto.bouton.click()
         self.assertEqual(self.faux.valeurs[AUTO], "false")
-        self.assertIn("reste en « Aube »", page.etat.text())
+        self.assertEqual(page.cartes["aube"].bouton.text(), "En place")
         page.close()
 
     def test_grand_texte_s_active_et_se_desactive(self):
@@ -1058,7 +1056,6 @@ class PageDuCentre(unittest.TestCase):
         self.assertEqual(T.pourcentage_actuel(), 130)
         self.assertEqual(self.faux.pointeur(), "36")
         self.assertEqual(page.grand.bouton.text(), "Désactiver")
-        self.assertIn("130 %", page.etat.text())
         page.grand.bouton.click()
         self.assertEqual(T.pourcentage_actuel(), 100)
         self.assertEqual(page.grand.bouton.text(), "Activer")
@@ -1070,13 +1067,13 @@ class PageDuCentre(unittest.TestCase):
         page = self.ouvrir()
         self.assertEqual(page.cartes["contraste"].bouton.text(), "En place")
         self.assertEqual(page.grand.bouton.text(), "Désactiver")
-        self.assertIn("Grand texte", page.etat.text())
         page.close()
 
     def test_echec_du_bureau(self):
         page = self.ouvrir()
         self.faux.panne = True
         page.cartes["nuit"].bouton.click()
+        self.assertTrue(page.etat.isVisible())
         self.assertIn("ne répond pas", page.etat.text())
         self.assertTrue(page.cartes["nuit"].bouton.isEnabled())
         self.assertTrue(page.grand.bouton.isEnabled())
@@ -1093,7 +1090,6 @@ class PageDuCentre(unittest.TestCase):
         page.leger.bouton.click()
         self.assertEqual(page.leger.bouton.text(), "Activer")
         self.assertNotIn(("kwinrc", "Plugins", "blurEnabled"), self.faux.valeurs)
-        self.assertIn("retrouvé ses effets", page.etat.text())
         # le thème Kvantum a été remis d'accord avec le flou (absent ici : opaque)
         self.assertIn(["busctl", "--user", "call", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects", "isEffectLoaded", "s", "blur"],
                       self.faux.commandes)

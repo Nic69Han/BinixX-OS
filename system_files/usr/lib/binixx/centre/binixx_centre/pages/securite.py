@@ -19,10 +19,6 @@ ACCENT = theme.ACCENTS["sarcelle"]
 
 CLE_RECUPERATION = "/usr/libexec/binixx/binixx-cle-recuperation"
 
-CONSEIL = ("Si vous oubliez le mot de passe de ce disque, vos fichiers sont perdus. La clé de récupération permet "
-           "de les retrouver : imprimez-la ou notez-la, et gardez-la ailleurs que sur ce PC (tiroir fermé, coffre, "
-           "clé USB rangée à part). Quiconque la possède peut lire vos fichiers.")
-
 
 def texte_de_la_cle(cle, peripherique):
     """Contenu du papier ou du fichier remis à l'utilisateur."""
@@ -47,9 +43,6 @@ class CleDialog(QDialog):
         disposition = QVBoxLayout(self)
         disposition.setContentsMargins(24, 20, 24, 20)
         disposition.setSpacing(12)
-        explication = QLabel("Voici la clé de récupération. <b>Elle ne sera plus affichée.</b> Imprimez-la ou "
-                             "enregistrez-la sur une clé USB que vous rangerez à part.")
-        explication.setWordWrap(True)
         self.valeur = QLabel(cle)
         self.valeur.setObjectName("cleRecuperation")
         police = QFont("monospace")
@@ -59,7 +52,6 @@ class CleDialog(QDialog):
         self.valeur.setTextInteractionFlags(Qt.TextSelectableByMouse)
         self.valeur.setWordWrap(True)
         self.valeur.setAlignment(Qt.AlignCenter)
-        disposition.addWidget(explication)
         disposition.addWidget(self.valeur)
 
         ligne = QHBoxLayout()
@@ -72,7 +64,7 @@ class CleDialog(QDialog):
         ligne.addStretch(1)
         disposition.addLayout(ligne)
 
-        self.confirmation = QCheckBox("J'ai imprimé ou enregistré cette clé, et je l'ai rangée en lieu sûr.")
+        self.confirmation = QCheckBox("J'ai gardé cette clé : elle ne sera plus affichée")
         self.fermer = QPushButton("Fermer")
         self.fermer.setObjectName("primary")
         self.fermer.setEnabled(False)
@@ -114,21 +106,14 @@ class Page(QWidget):
         super().__init__()
         self.centre = centre
         contenu, page = widgets.page_de_cartes()
-        page.addWidget(widgets.entete(
-            "Protéger mes données", "Si votre PC est perdu ou volé, vos fichiers doivent rester illisibles pour les "
-                                    "autres, et vous devez pouvoir les retrouver si vous oubliez un mot de passe.",
-            ICONE, ACCENT))
+        page.addWidget(widgets.entete("Protéger mes données", ICONE, ACCENT))
 
-        page.addWidget(widgets.section("Chiffrement du disque", ACCENT))
         self.volumes = QVBoxLayout()
         self.volumes.setSpacing(12)
         page.addLayout(self.volumes)
 
-        page.addWidget(widgets.section("Connexions", ACCENT))
         page.addWidget(self._carte(
-            "Pare-feu", "Aucune connexion entrante n'est acceptée, sauf la découverte du réseau local "
-                        "(imprimantes, voisinage Windows). Vous pouvez ouvrir un service précis si besoin.",
-            "Ouvrir le pare-feu", lambda: launch.open_settings("kcm_firewall"), "shield"))
+            "Pare-feu", "", "Ouvrir le pare-feu", lambda: launch.open_settings("kcm_firewall"), "shield"))
         page.addStretch(1)
         widgets.remplir(self, contenu)
         self.actualiser()
@@ -157,16 +142,12 @@ class Page(QWidget):
         liste = self.liste_des_volumes()
         if not liste:
             self.volumes.addWidget(self._carte(
-                "Le disque de ce PC n'est pas chiffré",
-                "Si le PC est perdu ou volé, quelqu'un peut lire vos fichiers en retirant le disque. Le chiffrement "
-                "se choisit à l'installation de BinixX OS (« Chiffrer mes données ») ; on ne peut pas l'ajouter après "
-                "coup sans réinstaller. Les clés USB et les autres disques se chiffrent depuis l'administration.",
-                "Administration des disques", lambda: launch.open_webapp("http://localhost:9090/storage")))
+                "Le disque de ce PC n'est pas chiffré", "", "Administration des disques", lambda: launch.open_webapp("http://localhost:9090/storage")))
             return
         for volume in liste:
             nom = "Disque du système" if volume.get("systeme") else "Volume chiffré"
             detail = volume["chemin"] + (f" · {volume['taille']}" if volume.get("taille") else "")
-            carte = self._carte(f"{nom} ({detail})", CONSEIL, "Créer une clé de récupération",
+            carte = self._carte(nom, detail, "Créer une clé de récupération",
                                 lambda _=False, v=volume: self.creer_cle(v))
             self.cartes.append(carte)
             self.volumes.addWidget(carte)
@@ -176,15 +157,13 @@ class Page(QWidget):
     def demander_mot_de_passe(self, volume):
         mot, valide = QInputDialog.getText(
             self, "Mot de passe du disque",
-            f"Saisissez le mot de passe actuel du disque ({volume['chemin']}).\nC'est celui que vous tapez au "
-            "démarrage du PC pour le déverrouiller.", QLineEdit.Password)
+            f"Mot de passe du disque ({volume['chemin']})", QLineEdit.Password)
         return mot if valide and mot else None
 
     def confirmer_remplacement(self):
         reponse = QMessageBox.question(
             self, "Une clé existe déjà",
-            "Ce disque a déjà une clé de récupération. En créer une nouvelle remplace l'ancienne : "
-            "l'ancienne clé ne fonctionnera plus.\n\nRemplacer la clé ?",
+            "Remplacer la clé ? L'ancienne ne marchera plus.",
             QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
         return reponse == QMessageBox.Yes
 
@@ -206,8 +185,7 @@ class Page(QWidget):
         if code == 126:  # pkexec : l'utilisateur a fermé la fenêtre d'authentification
             return code, ""
         if code == 127:  # pkexec : droits insuffisants ou mot de passe d'administrateur refusé
-            return code, ("L'autorisation d'administrateur n'a pas été accordée : seul un administrateur du PC "
-                          "peut créer cette clé.")
+            return code, "L'autorisation d'administrateur n'a pas été accordée."
         return code, erreurs.strip() or "La création de la clé a échoué."
 
     def creer_cle(self, volume):

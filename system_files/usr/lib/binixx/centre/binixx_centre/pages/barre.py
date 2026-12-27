@@ -17,10 +17,8 @@ MENU = False          # pas de bouton dans la barre latérale : on l'ouvre depui
 PARENT = "parametres"
 
 CHOIX = (
-    ("bas", "En bas, comme sous Windows", "Le menu Démarrer en bas à gauche, l'heure en bas à droite : la disposition "
-                                          "que vous connaissez."),
-    ("haut", "En haut, comme au départ", "La disposition d'origine de BinixX OS : la barre au bord supérieur, "
-                                         "le bas de l'écran reste libre pour vos fenêtres."),
+    ("bas", "En bas"),
+    ("haut", "En haut"),
 )
 
 
@@ -84,36 +82,19 @@ class Page(QWidget):
         retour.setCursor(Qt.PointingHandCursor)
         retour.clicked.connect(lambda: centre.show_page("parametres"))
         page.addWidget(retour, 0, Qt.AlignLeft)
-        page.addWidget(widgets.entete(
-            "Barre des tâches", "Choisissez où se trouve la barre : le changement est immédiat et se garde d'une "
-                                "ouverture de session à l'autre.", ICONE, ACCENT))
+        page.addWidget(widgets.entete("Barre des tâches", ICONE, ACCENT))
 
-        page.addWidget(widgets.section("Où placer la barre ?", ACCENT))
         self.etat = QLabel("")
         self.etat.setWordWrap(True)
         self.etat.setObjectName("etatBarre")
         page.addWidget(self.etat)
-        for position, titre, texte in CHOIX:
-            apercu = Apercu(position)
-            corps = QWidget()
-            colonne = QVBoxLayout(corps)
-            colonne.setContentsMargins(0, 0, 0, 0)
-            colonne.setSpacing(8)
-            description = QLabel(texte)
-            description.setWordWrap(True)
-            colonne.addWidget(description)
-            colonne.addWidget(apercu, 0, Qt.AlignLeft)
-            carte = widgets.carte(titre, "", "Choisir", lambda _=False, c=position: self.choisir(c),
-                                  icone=ICONE, couleurs=ACCENT, corps=corps)
-            carte.apercu = apercu
-            self.cartes[position] = carte
-            page.addWidget(carte)
+        for position, titre in CHOIX:
+            self.cartes[position] = widgets.Choix(titre, Apercu(position), "Choisir", lambda _=False, c=position: self.choisir(c))
+        page.addWidget(widgets.Grille(list(self.cartes.values()), colonnes=2, largeur_min=240))
 
         page.addWidget(widgets.section("À l'essai", ACCENT))
         self.vivante = widgets.carte(
-            "La barre qui s'agrandit", "Un clic sur le logo BinixX, ou la touche Windows, et la barre s'ouvre en grand : vos "
-            "applications, vos derniers fichiers, une recherche, un calcul (« 12*7,5 ») et vos demandes (« le son est trop fort »). Elle remplace le menu Démarrer ; vous "
-            "revenez à l'ancien quand vous voulez.", "Essayer", lambda _=False: self.essayer(),
+            "La barre qui s'agrandit", "", "Essayer", lambda _=False: self.essayer(),
             icone="search", couleurs=ACCENT)
         self.etat_essai = QLabel("")
         self.etat_essai.setWordWrap(True)
@@ -121,19 +102,12 @@ class Page(QWidget):
         self.essai = None       # True : la barre qui s'agrandit est en place ; None : le bureau ne répond pas
         page.addWidget(self.vivante)
         self.demandes = widgets.carte(
-            "Demander avec vos mots", "Écrivez « je n'ai plus de son » ou « ça rame » : BinixX propose, vous décidez, et vous pouvez annuler. "
-            "Tout se passe sur ce PC, rien n'est envoyé.", "Ne plus proposer", lambda _=False: self.basculer_demandes(), icone="zap",
+            "Demander avec vos mots", "", "Désactiver", lambda _=False: self.basculer_demandes(), icone="zap",
             couleurs=theme.ACCENTS["orange"])
         self.faits = widgets.discret("")
         page.addWidget(self.demandes)
         page.addWidget(self.faits)
 
-        page.addWidget(widgets.section("Aller plus loin", ACCENT))
-        page.addWidget(widgets.carte(
-            "Taille, applications épinglées, largeur",
-            "Clic droit sur une partie vide de la barre, puis « Modifier le mode d'édition ». Pour épingler une "
-            "application : clic droit sur son icône, puis « Épingler à la barre des tâches ».",
-            icone="sliders", couleurs=theme.ACCENTS["indigo"]))
         page.addStretch(1)
         widgets.remplir(self, contenu)
         self.actualiser()
@@ -147,9 +121,9 @@ class Page(QWidget):
 
     def essayer(self):
         """Met la barre qui s'agrandit, ou remet le menu Démarrer habituel."""
-        _, message = barre_vivante.activer(not self.essai)
+        reussi, message = barre_vivante.activer(not self.essai)
         self.essai = barre_vivante.etat()
-        self.montrer_essai(message)
+        self.montrer_essai("" if reussi else message)
 
     def basculer_demandes(self):
         demandes.activer(not demandes.lire_journal()["actif"])
@@ -159,8 +133,8 @@ class Page(QWidget):
         """Le bouton pour couper ou remettre les demandes, et ce qu'elles ont changé sur le PC (docs/barre-ia.md)."""
         journal = demandes.lire_journal()
         self.demandes.setVisible(bool(self.essai))
-        self.demandes.bouton.setText("Ne plus proposer" if journal["actif"] else "Proposer à nouveau")
-        self.faits.setText("Fait récemment :\n" + "\n".join(f"  {f['quand'][8:10]}/{f['quand'][5:7]} à {f['quand'][11:16]} : {f['texte']}"
+        self.demandes.bouton.setText("Désactiver" if journal["actif"] else "Activer")
+        self.faits.setText("\n".join(f"{f['quand'][8:10]}/{f['quand'][5:7]} à {f['quand'][11:16]} : {f['texte']}"
                                                             for f in journal["faits"][:5]))
         self.faits.setVisible(bool(self.essai and journal["faits"]))
 
@@ -181,7 +155,7 @@ class Page(QWidget):
         self.fin = time.monotonic() + barre.ATTENTE
         for carte in self.cartes.values():
             carte.bouton.setEnabled(False)
-        self.etat.setText(f"La barre se déplace {barre.NOMS[position]}…")
+        self.dire("")
         self.minuteur.start()
 
     def verifier(self):
@@ -190,26 +164,24 @@ class Page(QWidget):
         if barre.a_bouge(self.voulue, lue):
             self.minuteur.stop()
             self.actuelle = self.voulue if lue is not None else self.actuelle
-            self.actualiser(f"La barre est maintenant {barre.NOMS[self.voulue]}.")
+            self.actualiser()
         elif time.monotonic() >= self.fin:
             self.minuteur.stop()
             self.actuelle = lue
-            self.actualiser(f"La barre est restée {barre.NOMS[lue]} : Plasma n'a pas appliqué le changement. "
-                            "Réessayez dans un instant.")
+            self.actualiser("La barre n'a pas pu être déplacée.")
 
-    def actualiser(self, message=None):
-        if message is None:
-            if self.actuelle:
-                message = f"La barre est actuellement {barre.NOMS[self.actuelle]}."
-            else:
-                message = ("La position de la barre n'a pas pu être lue : ouvrez le Centre depuis une session du "
-                           "bureau pour la changer.")
+    def dire(self, message):
         self.etat.setText(message)
+        self.etat.setVisible(bool(message))
+
+    def actualiser(self, message=""):
+        """`message` : seulement quand le déplacement a échoué ; sinon la maquette cerclée dit où est la barre."""
+        self.dire(message or ("" if barre.position_actuelle() else "La position de la barre n'a pas pu être lue."))
         for position, carte in self.cartes.items():
             actif = position == self.actuelle
             carte.apercu.actif = actif
             carte.apercu.update()
-            carte.bouton.setText("Position actuelle" if actif else "Choisir")
+            carte.nommer("En place" if actif else "Choisir")
             carte.bouton.setEnabled(not actif)
 
 

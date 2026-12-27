@@ -38,7 +38,7 @@ def icone_de(categorie):
 BADGES = {
     "inclus": "Déjà installé",
     "web": "En ligne",
-    "info": "Bon à savoir",
+    "info": "Déjà prêt",
     "windows": "Pas d'équivalent direct",
 }
 

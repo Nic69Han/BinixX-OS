@@ -3,7 +3,7 @@
 import os
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFileDialog, QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from .. import catalogue, launch, theme, widgets
 
@@ -14,7 +14,7 @@ ICONE = "search"
 ACCENT = theme.ACCENTS["orange"]
 
 MAX_RESULTATS = 30
-BOTTLES = "com.usebottles.bottles"
+OUVRIR = "/usr/libexec/binixx/binixx-ouvrir-windows"
 
 
 class Page(QWidget):
@@ -33,19 +33,11 @@ class Page(QWidget):
         page = QVBoxLayout(self)
         page.setContentsMargins(28, 24, 28, 18)
         page.setSpacing(12)
-        hero = widgets.entete("Mon logiciel Windows",
-                              "Tapez le nom du logiciel que vous utilisiez sous Windows (Word, Sage, Photoshop, "
-                              "Teams…) : voici ce qui le remplace sous BinixX OS.", ICONE, ACCENT)
+        hero = widgets.entete("Mon logiciel Windows", ICONE, ACCENT)
         self.recherche = widgets.recherche("Quel logiciel Windows utilisiez-vous ?")
         self.recherche.textChanged.connect(self.afficher)
         hero.ajouter(self.recherche)
         page.addWidget(hero)
-
-        self.bandeau = QLabel()
-        self.bandeau.setObjectName("bandeau")
-        self.bandeau.setWordWrap(True)
-        self.bandeau.setVisible(False)
-        page.addWidget(self.bandeau)
 
         self.liste = QVBoxLayout()
         self.liste.setSpacing(10)
@@ -61,33 +53,32 @@ class Page(QWidget):
         pied_layout = QHBoxLayout(pied)
         pied_layout.setContentsMargins(18, 14, 18, 14)
         pied_layout.setSpacing(12)
-        texte = QLabel("<b>Si rien ne convient</b> : cherchez une version en ligne chez l'éditeur, essayez la "
-                       "compatibilité Windows (résultat non garanti), faites tourner Windows lui-même dans une "
-                       "machine virtuelle, ou demandez à votre administrateur de garder un accès Windows pour "
-                       "ce logiciel.")
-        texte.setWordWrap(True)
-        bottles = QPushButton("Essayer avec Bottles")
-        bottles.setObjectName("primary")
-        bottles.setCursor(Qt.PointingHandCursor)
-        bottles.clicked.connect(lambda: launch.install_application(BOTTLES))
+        texte = QLabel("Rien ne convient ?")
+        texte.setObjectName("cardTitle")
+        programme = QPushButton("Ouvrir un programme Windows…")
+        programme.setObjectName("primary")
+        programme.setCursor(Qt.PointingHandCursor)
+        programme.clicked.connect(self.choisir_programme)
         windows = QPushButton("Windows complet")
         windows.setObjectName("primary")
         windows.setCursor(Qt.PointingHandCursor)
         windows.clicked.connect(lambda: self.centre.show_page("windows") if self.centre else None)
         pied_layout.addWidget(texte, 1)
-        pied_layout.addWidget(bottles)
+        pied_layout.addWidget(programme)
         pied_layout.addWidget(windows)
         page.addWidget(pied)
 
         self.afficher("")
 
+    def choisir_programme(self):
+        """Un .exe ou un .msi choisi ici s'ouvre comme avec un double-clic."""
+        fichier, _ = QFileDialog.getOpenFileName(self, "Ouvrir un programme Windows", os.path.expanduser("~"),
+                                                 "Programmes Windows (*.exe *.msi *.EXE *.MSI)")
+        if fichier:
+            launch._start([OUVRIR, fichier])
+
     def ouvrir_fichier(self, chemin):
-        """Appelé quand on ouvre un .exe ou un .msi : explique, puis cherche d'après le nom du fichier."""
-        nom = os.path.basename(chemin)
-        self.bandeau.setText(f"Vous avez ouvert <b>{_echapper(nom)}</b>, un programme Windows : voici ce qui le remplace "
-                             "sous BinixX OS. Pour l'ouvrir tel quel, avec Wine ou Windows : clic droit sur le fichier, "
-                             "« Programme Windows ».")
-        self.bandeau.setVisible(True)
+        """Appelé quand on ouvre un .exe ou un .msi : cherche d'après le nom du fichier."""
         requete, _ = catalogue.chercher_fichier(self.entrees, chemin)
         self.recherche.setText(requete)
 
@@ -104,15 +95,13 @@ class Page(QWidget):
             return
         resultats = catalogue.chercher(self.entrees, texte)
         if not resultats:
-            vide = QLabel("Aucun logiciel de ce nom dans le catalogue. Essayez un autre mot "
-                          "(« tableur », « photo », « compta »…), ou voyez « Si rien ne convient » ci-dessous.")
-            vide.setWordWrap(True)
+            vide = QLabel("Aucun résultat")
             self.liste.addWidget(vide)
             return
         for entree in resultats[:MAX_RESULTATS]:
             self.liste.addWidget(self._ligne(entree))
         if len(resultats) > MAX_RESULTATS:
-            self.liste.addWidget(QLabel(f"… et {len(resultats) - MAX_RESULTATS} autres : précisez la recherche."))
+            self.liste.addWidget(QLabel(f"… et {len(resultats) - MAX_RESULTATS} autres"))
 
     def _etat(self, entree):
         """(texte du badge, libellé du bouton ou None, action)."""
@@ -121,13 +110,10 @@ class Page(QWidget):
 
     def _ligne(self, entree):
         badge, bouton, action = self._etat(entree)
-        titre = f"{entree.remplacant}   <span style='font-weight:400; font-size:9pt;'>· {badge}</span>"
-        return widgets.carte(titre, entree.remarque, bouton, action, avant=f"{entree.windows}  →",
+        etat = "" if bouton else badge      # le bouton dit déjà s'il faut ouvrir ou installer
+        return widgets.carte(entree.remplacant or badge, etat if entree.remplacant else "", bouton, action, avant=None if catalogue.normaliser(entree.windows) == catalogue.normaliser(entree.remplacant) else f"{entree.windows}  →",
                              icone=catalogue.icone_de(entree.categorie), couleurs=ACCENT)
 
-
-def _echapper(texte):
-    return texte.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 def build(centre):

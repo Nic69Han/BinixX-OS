@@ -30,27 +30,16 @@ class Page(QWidget):
             entrees = []
             self.erreur = str(erreur)
         self.proposees = applications.proposees(entrees, catalogue.fournies())
-        self.licences = applications.lire_licences()
 
         racine = QVBoxLayout(self)
         racine.setContentsMargins(0, 0, 0, 0)
         racine.setSpacing(0)
         contenu, page = widgets.page_de_cartes()
-        page.addWidget(widgets.entete(
-            "Installer des applications",
-            "Cochez les applications que vous utilisiez sous Windows, ou leur équivalent : BinixX OS les installe d'un "
-            "coup depuis <b>Flathub</b>.", ICONE, ACCENT))
-        explication = QLabel("Elles tournent isolées du système et se mettent à jour toutes seules. Le mot de passe "
-                             "d'un administrateur est demandé une fois. Les applications <b>propriétaires</b> sont "
-                             "signalées : leur code est fermé et leurs conditions sont celles de l'éditeur.")
-        explication.setObjectName("bandeau")
-        explication.setWordWrap(True)
-        page.addWidget(explication)
+        page.addWidget(widgets.entete("Installer des applications", ICONE, ACCENT))
         if self.erreur:
             page.addWidget(QLabel(f"Le catalogue n'a pas pu être lu : {self.erreur}"))
 
-        self.sites = widgets.carte("Un site en application", "Votre banque, les impôts, le logiciel de votre entreprise, dans le menu.",
-                                   "Ajouter un site", lambda: centre.show_page("sites"), icone="globe", couleurs=theme.ACCENTS["ocean"])
+        self.sites = widgets.carte("Un site en application", "", "Ajouter un site", lambda: centre.show_page("sites"), icone="globe", couleurs=theme.ACCENTS["ocean"])
         page.addWidget(self.sites)
 
         installees = launch.installed_flatpaks()
@@ -69,7 +58,7 @@ class Page(QWidget):
         ligne.setSpacing(12)
         texte = QVBoxLayout()
         texte.setSpacing(4)
-        self.statut = QLabel("Cochez ce que vous voulez installer.")
+        self.statut = QLabel("")
         self.statut.setWordWrap(True)
         self.progression = QProgressBar()
         self.progression.setRange(0, 0)
@@ -101,30 +90,17 @@ class Page(QWidget):
         ligne = QHBoxLayout(cadre)
         ligne.setContentsMargins(14, 10, 18, 10)
         ligne.setSpacing(14)
-        ligne.addWidget(widgets.pastille_label(catalogue.icone_de(application.categorie), ACCENT, 38), 0, Qt.AlignTop)
+        ligne.addWidget(widgets.pastille_label(catalogue.icone_de(application.categorie), ACCENT, 38), 0, Qt.AlignVCenter)
         case = QCheckBox(application.nom)
         case.setStyleSheet("font-weight: 600;")
         case.toggled.connect(self.mettre_a_jour_bouton)
         self.cases[application.identifiant] = case
-        licence = self.licences.get(application.identifiant, "")
-        morceaux = []
         remplace = applications.remplace_vraiment(application)
-        if remplace:
-            morceaux.append("Remplace : " + ", ".join(remplace))
-        libelle = applications.libelle_licence(licence)
-        if applications.est_proprietaire(licence):  # bien visible : code fermé, conditions de l'éditeur
-            libelle = f"<span style='color:#b45309; font-weight:600;'>{libelle} (code fermé)</span>"
-        morceaux.append(libelle)
-        detail = widgets.discret("  ·  ".join(morceaux))
         colonne = QVBoxLayout()
         colonne.setSpacing(2)
         colonne.addWidget(case)
-        colonne.addWidget(detail)
-        if application.remarque:
-            remarque = QLabel(application.remarque)
-            remarque.setWordWrap(True)
-            remarque.setStyleSheet("font-size: 9pt;")
-            colonne.addWidget(remarque)
+        if remplace:
+            colonne.addWidget(widgets.discret("Remplace " + ", ".join(remplace)))
         ligne.addLayout(colonne, 1)
         etat = QLabel()
         etat.setObjectName("installee")
@@ -162,7 +138,7 @@ class Page(QWidget):
             return
         self.demandees = identifiants
         self.sortie = ""
-        self.statut.setText("Installation en cours… (une fenêtre peut demander le mot de passe d'un administrateur)")
+        self.statut.setText("Installation…")
         self.progression.setVisible(True)
         self.annuler.setVisible(True)
         self.bouton.setEnabled(False)
@@ -203,7 +179,7 @@ class Page(QWidget):
             self._marquer(identifiant, identifiant in installees)
         reussies = [i for i in self.demandees if i in installees]
         if code == 0:
-            self.statut.setText(f"Terminé : {len(reussies)} application(s) installée(s). Elles sont dans le menu.")
+            self.statut.setText(f"✓ {len(reussies)} application(s) installée(s)")
         else:
             cause = applications.explication_echec(self.sortie)
             detail = applications.derniere_ligne(self.sortie)

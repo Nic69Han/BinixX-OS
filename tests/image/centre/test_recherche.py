@@ -161,11 +161,9 @@ class Applications(unittest.TestCase):
         self.assertEqual(resultats[0].titre, "Word (web)")
         self.assertEqual({r.titre for r in resultats}, {"Word (web)", "Mon logiciel Windows", "Traitement"})
 
-    def test_la_precision_est_le_nom_generique_ou_le_commentaire(self):
-        r = R.chercher_applications(["dolphin"], [application("Dolphin", "Fichiers")])[0]
-        self.assertEqual((r.categorie, r.precision, r.action[0]), ("Applications", "Fichiers", "lanceur"))
-        r = R.chercher_applications(["dolphin"], [application("Dolphin", commentaire="Explorer")])[0]
-        self.assertEqual(r.precision, "Explorer")
+    def test_une_application_n_a_que_son_nom(self):
+        r = R.chercher_applications(["explorer"], [application("Dolphin", commentaire="Explorer")])[0]
+        self.assertEqual((r.categorie, r.titre, r.precision, r.action[0]), ("Applications", "Dolphin", "", "lanceur"))
 
 
 class Ensemble(unittest.TestCase):
@@ -380,9 +378,8 @@ class Fenetre(unittest.TestCase):
         fenetre.chercher()
         self.app.processEvents()
 
-    def test_au_depart_une_aide_et_pas_de_liste(self):
+    def test_au_depart_seulement_le_champ(self):
         f = self.ouvrir()
-        self.assertTrue(f.aide.isVisible())
         self.assertFalse(f.liste.isVisible())
         self.assertTrue(f.champ.hasFocus() or f.champ.text() == "")
 
@@ -390,7 +387,6 @@ class Fenetre(unittest.TestCase):
         f = self.ouvrir(applications=[application("Imprimer plus")])
         self.taper(f, "imprimante")
         self.assertTrue(f.liste.isVisible())
-        self.assertFalse(f.aide.isVisible())
         elements = f.elements()
         self.assertEqual(f.liste.currentItem(), elements[0])
         self.assertEqual(elements[0].data(0x0100).titre, "Imprimantes et scanners")   # Qt.UserRole
@@ -456,7 +452,6 @@ class Fenetre(unittest.TestCase):
         f.champ.setText("")
         self.app.processEvents()
         self.assertEqual(f.liste.count(), 0)
-        self.assertTrue(f.aide.isVisible())
 
     def test_la_recherche_attend_la_fin_de_la_frappe(self):
         from PySide6.QtTest import QTest
