@@ -57,6 +57,7 @@ DEMANDES = {
     "imprimante_panne": Demande("Débloquer l'imprimante", "Chercher ce qui la bloque", "printer"),
     "lent": Demande("Voir ce qui ralentit le PC", "Trouver l'application la plus lourde", "zap"),
     "capture": Demande("Photographier l'écran", "Choisir la zone à garder", "image", True),
+    "entourer": Demande("Entourer à l'écran", "Copier le texte d'une image", "type", True),
     "mises_a_jour": Demande("Mettre le PC à jour", "Ouvrir les mises à jour", "refresh", True),
     "verrouiller": Demande("Verrouiller", "Il faudra votre mot de passe", "lock", True),
     "redemarrer": Demande("Redémarrer", "Une confirmation sera demandée", "refresh", True),
@@ -285,6 +286,7 @@ PREPARER = {
     "silence": _silence, "silence_fin": _silence_fin, "bluetooth_oui": _bluetooth(True), "bluetooth_non": _bluetooth(False),
     "internet_panne": _internet, "imprimante_panne": _imprimante, "lent": _lent,
     "capture": lambda run: _reponse("", "Photographier", ("capture",)),
+    "entourer": lambda run: _reponse("", "Entourer", ("entourer",)),
     "mises_a_jour": lambda run: _reponse("", "Ouvrir", ("ouvrir", "centre", "mises_a_jour", "")),
     "verrouiller": lambda run: _reponse("", "Verrouiller", ("session", "verrouiller")),
     "redemarrer": lambda run: _reponse("", "Redémarrer", ("session", "redemarrer")),
@@ -378,6 +380,11 @@ def _faire_capture(run):
     return launch._start(["spectacle", "--region"]), "Choisissez la zone à garder.", None
 
 
+def _faire_entourer(run):
+    time.sleep(0.6)     # même raison
+    return launch._start(["/usr/libexec/binixx/binixx-entourer"]), "Entourez quelque chose à l'écran.", None
+
+
 def _faire_session(run, geste):
     from . import barre_vivante     # il nous importe aussi
     return barre_vivante.SESSION[geste](), "", None
@@ -385,7 +392,7 @@ def _faire_session(run, geste):
 
 GESTES = {"son": _faire_son, "lumiere": _faire_lumiere, "ambiance": _faire_ambiance, "texte": _faire_texte, "barre": _faire_barre,
           "silence": _faire_silence, "bluetooth": _faire_bluetooth, "wifi": _faire_wifi, "impression": _faire_impression,
-          "ouvrir": _faire_ouvrir, "capture": _faire_capture, "session": _faire_session}
+          "ouvrir": _faire_ouvrir, "capture": _faire_capture, "entourer": _faire_entourer, "session": _faire_session}
 
 
 # --- le journal, l'interrupteur -----------------------------------------------------------------------------------
@@ -441,7 +448,7 @@ def faire(nom, run=launch.run, chemin=None):
     if not prete["geste"]:
         return {"reussi": True, "message": prete["phrase"], "annulable": False}
     reussi, message, retour = _executer(prete["geste"], run)
-    if reussi and prete["geste"][0] not in ("ouvrir", "session", "capture"):
+    if reussi and prete["geste"][0] not in ("ouvrir", "session", "capture", "entourer"):
         _noter(message, retour, chemin)
     return {"reussi": reussi, "message": message, "annulable": bool(retour)}
 

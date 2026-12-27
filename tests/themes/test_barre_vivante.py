@@ -286,6 +286,15 @@ class Panneau(unittest.TestCase):
             with self.subTest(accent=accent):
                 self.assertGreaterEqual((texte + 0.05) / (fond + 0.05), 4.5)
 
+    def test_le_bouton_entourer(self):
+        recus = []
+        self.p.execution.connect(recus.append)
+        self.taper("a")
+        self.assertFalse(self.p.findChild(QQuickItem, "entourer").isVisible())      # sa place est alors celle de la croix
+        self.touche(Qt.Key_Backspace)
+        self.bouton("entourer")
+        self.assertEqual((recus, self.p.property("ouvert")), (["entourer"], False))
+
     def test_dire_non(self):
         for geste in ("touche", "souris", "texte"):
             with self.subTest(geste=geste):

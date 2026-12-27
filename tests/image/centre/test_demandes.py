@@ -89,7 +89,7 @@ class Liste(unittest.TestCase):
     def test_sans_confirmation_seulement_si_rien_ne_change(self):
         for nom, demande in demandes.DEMANDES.items():
             if demande.direct:
-                self.assertIn(demandes.preparer(nom, PC())["geste"][0], ("session", "capture", "ouvrir"))
+                self.assertIn(demandes.preparer(nom, PC())["geste"][0], ("session", "capture", "entourer", "ouvrir"))
 
 
 class Preparer(unittest.TestCase):

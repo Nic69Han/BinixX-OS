@@ -350,6 +350,15 @@ Item {
                         trace: '<path d="M6 6l12 12M18 6 6 18"/>'
                         onClique: { champ.text = ""; champ.forceActiveFocus(); }
                     }
+                    Bouton {        // docs/entourer.md
+                        objectName: "entourer"
+                        anchors.fill: effacer
+                        visible: !effacer.visible
+                        nom: "Entourer à l'écran"
+                        seulementIcone: true
+                        trace: '<path d="M8 3H6a3 3 0 0 0-3 3v2M16 3h2a3 3 0 0 1 3 3v2M8 21H6a3 3 0 0 1-3-3v-2M16 21h2a3 3 0 0 0 3-3v-2"/><path d="M8 9V8h8v1M12 8v8M10.5 16h3"/>'
+                        onClique: { panneau.execution("entourer"); panneau.fermer(); }
+                    }
                 }
             }
 

@@ -214,7 +214,7 @@ start_vm() { # démarre le système installé, en arrière-plan
         -drive "file=${DISK},if=virtio,format=qcow2" \
         -netdev "user,id=net0,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22" -device virtio-net-pci,netdev=net0 \
         -audiodev none,id=snd0 -device intel-hda -device hda-duplex,audiodev=snd0 \
-        -device virtio-vga -device virtio-rng-pci \
+        -device virtio-vga -device virtio-rng-pci -device qemu-xhci -device usb-tablet \
         -display none \
         -serial "file:${LOGS}/boot-serial.log" \
         -qmp "unix:${QMP_SOCK},server=on,wait=off" \
@@ -465,6 +465,42 @@ barre_etape() {
     [[ ${barre_status} -eq 0 ]] || die "barre qui s'agrandit (voir « Barre qui s'agrandit » plus haut)"
 }
 
+### Entourer à l'écran : Windows + Maj + T, un tracé à la souris, le texte copié -----------------------------------------------------
+
+# La phase « entourer-page » (tests/vm/checks.d/96-entourer.sh) ouvre une page avec un texte connu. On l'entoure comme un utilisateur, avec
+# la souris (tablette USB de QEMU : positions absolues, de 0 à 32767), on choisit « Copier le texte », et « entourer-copie » relit le
+# presse-papiers. Captures : entourer-trace, entourer-choix.
+souris() { # souris <x> <y> : en millièmes de l'écran
+    qmp input-send-event "{\"events\": [{\"type\": \"abs\", \"data\": {\"axis\": \"x\", \"value\": $(($1 * 32767 / 1000))}}, {\"type\": \"abs\", \"data\": {\"axis\": \"y\", \"value\": $(($2 * 32767 / 1000))}}]}"
+}
+clic() { qmp input-send-event "{\"events\": [{\"type\": \"btn\", \"data\": {\"button\": \"left\", \"down\": $1}}]}"; }
+entourer_etape() {
+    log "Entourer à l'écran"
+    local entourer_status=0 point
+    guest_checks entourer-page || entourer_status=$?
+    souris 500 200
+    qmp send-key '{"keys": [{"type": "qcode", "data": "meta_l"}, {"type": "qcode", "data": "shift"}, {"type": "qcode", "data": "t"}]}' || entourer_status=1
+    sleep 12
+    souris 500 200
+    clic true
+    for point in "360 215" "240 260" "150 340" "120 440" "130 560" "190 660" "300 730" "420 770" "560 770" "680 730" "780 660" "840 560" "850 440"; do
+        # shellcheck disable=SC2086  # deux nombres
+        souris ${point}
+    done
+    screenshot entourer-trace
+    for point in "820 340" "740 260" "620 215" "510 200"; do
+        # shellcheck disable=SC2086
+        souris ${point}
+    done
+    clic false
+    sleep 10
+    screenshot entourer-choix
+    touche ret || entourer_status=1
+    sleep 5
+    guest_checks entourer-copie || entourer_status=$?
+    [[ ${entourer_status} -eq 0 ]] || die "entourer à l'écran (voir « Entourer » plus haut)"
+}
+
 ### Écran de verrouillage en verre : verrouillé, puis le mot de passe affiché, puis déverrouillé -------------------------------------
 
 # Verrouillage par logind (comme Windows + L) : la capture « verrouillage » montre l'heure sur le fond d'écran ; une touche fait
@@ -528,6 +564,7 @@ if [[ ${RUN_UPDATE} -ne 1 ]]; then
     applications_etape
     theme_etape
     barre_etape
+    entourer_etape
 fi
 
 ### 4. Mise à jour puis retour arrière ----------------------------------------------
@@ -555,6 +592,7 @@ EOF
     applications_etape
     theme_etape
     barre_etape
+    entourer_etape
 
     log "Retour arrière vers la version précédente"
     ssh_vm sudo bootc rollback </dev/null 2>&1 | tee "${LOGS}/bootc-rollback.log" ||

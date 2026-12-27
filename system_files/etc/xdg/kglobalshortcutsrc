@@ -22,3 +22,7 @@ _launch=Meta+R
 # Ctrl + Maj + Échap : gestionnaire des tâches (le Moniteur système ; Ctrl + Échap marche toujours)
 [services][binixx-gestionnaire-taches.desktop]
 _launch=Ctrl+Shift+Esc
+
+# Windows + Maj + T : entourer quelque chose à l'écran pour en copier le texte (docs/entourer.md)
+[services][binixx-entourer.desktop]
+_launch=Meta+Shift+T
