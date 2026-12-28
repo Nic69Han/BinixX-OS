@@ -321,6 +321,10 @@ entourer-page | entourer-copie)
     # Entourer à l'écran : une page de test ouverte, puis le texte retrouvé dans le presse-papiers (checks.d/96-entourer.sh)
     run_module_checks "${PHASE}"
     ;;
+espaces-travail | espaces-fin)
+    # Espaces de bureau : « Travail » créé sur la planète, puis retiré, autour des captures de run-vm-test.sh (checks.d/97-espaces.sh)
+    run_module_checks "${PHASE}"
+    ;;
 explorateur)
     run_module_checks explorateur
     ;;

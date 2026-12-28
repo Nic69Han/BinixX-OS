@@ -247,6 +247,9 @@ kwriteconfig6 --file /etc/xdg/kdeglobals --group KDE --key AutomaticLookAndFeel 
 #   kde-snap-overlay (usr/share/kwin/scripts/), qui s'appuie sur l'ancrage natif de KWin.
 kwriteconfig6 --file /etc/xdg/kwinrc --group Windows --key Placement Centered
 kwriteconfig6 --file /etc/xdg/kwinrc --group Plugins --key kde-snap-overlayEnabled true
+# Espaces de bureau (docs/espaces.md) : une seule rangée, le suivant est toujours à droite.
+kwriteconfig6 --file /etc/xdg/kwinrc --group Desktops --key Rows 1
+kwriteconfig6 --file /etc/xdg/kwinrc --group Plugins --key binixx-espacesEnabled true
 # Barre de titre épurée, comme Windows 11 et les bureaux récents : l'icône de l'application à gauche, réduire, agrandir et fermer à droite.
 # KWin met par défaut « sur tous les bureaux » à gauche (trois points dans le thème Win11OS) et « aide » à droite ; le thème global ne
 # pose pas ces clés (plasma-apply-lookandfeel les ignore), d'où ce réglage du système.

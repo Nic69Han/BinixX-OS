@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Espaces de bureau
+Exec=busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component invokeShortcut s binixx-espaces
+Icon=binixx-espaces
+Terminal=false
+Categories=Utility;
+Keywords=espaces;bureaux virtuels;vue des tâches;task view;multitâche;planète;travail;maison;jeux;windows;
+X-KDE-Shortcuts=Meta+Tab
+StartupNotify=false

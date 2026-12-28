@@ -14,7 +14,7 @@ Système	Affichage	écran;écrans;résolution;moniteur;mise à l'échelle;taille
 Système	Son	son;audio;volume;haut-parleurs;casque;microphone;micro;sortie audio	Volume, haut-parleurs, casque et microphone.	volume	kcm	kcm_pulseaudio
 Système	Notifications	notifications;alertes;ne pas déranger;bannières	Quelles applications peuvent afficher des alertes, et quand.	bell	kcm	kcm_notifications
 Système	Alimentation et batterie	alimentation;batterie;veille;mise en veille;économie d'énergie;écran de veille;fermeture du capot	Veille, extinction de l'écran, comportement sur batterie.	battery	kcm	kcm_powerdevilprofilesconfig
-Système	Bureaux virtuels	multitâche;bureaux virtuels;bureaux;fenêtres	Plusieurs bureaux pour ranger les fenêtres.	grid	kcm	kcm_kwin_virtualdesktops
+Système	Espaces de bureau	multitâche;bureaux virtuels;bureaux;espaces;vue des tâches;fenêtres	Plusieurs espaces pour ranger les fenêtres.	grid	kcm	kcm_kwin_virtualdesktops
 Système	Stockage et disques	stockage;disque;espace disque;partition;espace libre;chiffrement	Disques, espace libre, chiffrement : dans l'administration du PC.	hard-drive	app	binixx-administration
 Système	À propos	à propos;nom du pc;version;système;informations;spécifications;mémoire;processeur	Nom du PC, version de BinixX OS, mémoire et processeur.	info	kcm	kcm_about-distro
 Bluetooth et appareils	Bluetooth	bluetooth;appairer;casque bluetooth;manette sans fil;souris sans fil	Associer un casque, une souris, une manette, un téléphone.	bluetooth	kcm	kcm_bluetooth

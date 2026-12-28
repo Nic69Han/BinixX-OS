@@ -407,6 +407,45 @@ def ecrire(chemin, texte):
         fichier.write(texte)
 
 
+class WindowsTab(unittest.TestCase):
+    """KDE donne Windows + Tab au passage d'une fenêtre à l'autre et aux espaces de bureau : on la laisse aux espaces, une seule fois."""
+
+    ALT, META, MAJ = 0x09000001, 0x11000001, 0x02000001
+
+    def bureau(self, kwin, espaces):
+        actions = {"Walk Through Windows": list(kwin), "Walk Through Windows (Reverse)": [c + 0x02000000 for c in kwin]}
+        demandes = []
+
+        def run(argv, timeout=120):
+            if "allComponents" in argv:
+                return 0, json.dumps({"type": "ao", "data": [["/component/kwin", "/component/binixx_espaces_desktop"]]})
+            if "setForeignShortcutKeys" in argv:
+                i = argv.index("asa(ai)")
+                nombre = int(argv[i + 6])
+                suites = argv[i + 7:]
+                self.assertEqual(len(suites), nombre * 5)
+                actions[argv[i + 3]] = [int(suites[5 * k + 1]) for k in range(nombre)]
+                demandes.append(argv[i + 3])
+                return 0, "{}"
+            if "/component/kwin" in argv:
+                return 0, reponse(*(structure("kwin", nom, *codes) for nom, codes in actions.items()))
+            return 0, reponse(structure("binixx-espaces.desktop", "_launch", *espaces))
+        return run, actions, demandes
+
+    def test_cedee_aux_espaces(self):
+        run, actions, demandes = self.bureau([self.ALT, self.META], [self.META])
+        self.assertTrue(R.ceder(run, attendre=lambda _: None))
+        self.assertEqual(actions, {"Walk Through Windows": [self.ALT], "Walk Through Windows (Reverse)": [self.ALT + 0x02000000]})
+        self.assertTrue(R.ceder(run, attendre=lambda _: None))
+        self.assertEqual(len(demandes), 2)
+
+    def test_le_choix_de_l_utilisateur_reste(self):
+        run, actions, demandes = self.bureau([self.ALT, self.META], [0])
+        attentes = []
+        self.assertTrue(R.ceder(run, attendre=attentes.append, essais=3))
+        self.assertEqual((demandes, len(attentes)), ([], 3))
+
+
 class UneToucheUnProprietaire(unittest.TestCase):
     """Au build, les lanceurs de KDE qui prennent une touche de BinixX OS la perdent (kglobalshortcutsrc)."""
 
