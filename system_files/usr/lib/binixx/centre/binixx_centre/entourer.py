@@ -13,7 +13,10 @@ LANGUES = "fra+eng"
 CONFIANCE = 35          # note de Tesseract (0 à 100) sous laquelle un « mot » est du bruit : icône, bord de fenêtre
 MAX_RECHERCHE = 200
 IMAGES = "Captures d'écran"
-SITE = re.compile(r"(?<![\w@.-])(?:https?://[^\s<>«»\"]+|(?:[a-z0-9-]+\.)+(?:fr|com|org|net|eu|be|ch|ca|lu|io|info)(?![\w-])(?:/[^\s<>«»\"]*)?)", re.IGNORECASE)
+# Sans « http » ni « www », seules les fins qui ne sont pas un mot : « fin.De la page », espace mal lu, n'est pas un site allemand.
+SITE = re.compile(r"(?<![\w@.-])(?:https?://[^\s<>«»\"]+"
+                  r"|(?:www\.(?:[a-z0-9-]+\.)+[a-z]{2,}|(?:[a-z0-9-]+\.)+(?:fr|com|org|net|eu|be|ch|ca|lu|io|info|uk|nl|pt|pl|dk|cz|app|dev))"
+                  r"(?![\w-])(?:/[^\s<>«»\"]*)?)", re.IGNORECASE)
 ADRESSE = re.compile(r"(?<![\w.+/-])[\w.+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}(?![\w-])", re.IGNORECASE)
 
 

@@ -24,6 +24,7 @@ SORTIE = "@DEFAULT_AUDIO_SINK@"
 ECRAN = ["busctl", "--user", "call", "org.kde.Solid.PowerManagement", "/org/kde/Solid/PowerManagement/Actions/BrightnessControl",
          "org.kde.Solid.PowerManagement.Actions.BrightnessControl"]
 SILENCE = ["kwriteconfig6", "--file", "plasmanotifyrc", "--group", "DoNotDisturb", "--key", "Until", "--notify"]
+FIN_DU_SILENCE = ["kreadconfig6", "--file", "plasmanotifyrc", "--group", "DoNotDisturb", "--key", "Until"]
 HEURES_DE_SILENCE = 2
 ANGLAIS = {"LC_ALL": "C"}       # les outils qu'on lit répondent toujours dans la même langue
 
@@ -77,6 +78,16 @@ def lire_son(run):
     code, sortie = run(["wpctl", "get-volume", SORTIE], timeout=5, env=ANGLAIS)
     trouve = re.search(r"Volume:\s*([\d.]+)", sortie or "")
     return (round(float(trouve.group(1)) * 100), "MUTED" in sortie) if code == 0 and trouve else None
+
+
+def lire_silence(run):
+    """La fin du silence en cours, telle que Plasma l'écrit (« 2026,12,28,9,0,0 ») ; None s'il n'y en a pas."""
+    code, sortie = run(FIN_DU_SILENCE, timeout=5)
+    lu = (sortie or "").strip()
+    try:
+        return lu if code == 0 and datetime.datetime(*[int(float(n)) for n in lu.split(",")][:6]) > datetime.datetime.now() else None
+    except (TypeError, ValueError):
+        return None
 
 
 def lire_lumiere(run):
@@ -300,9 +311,11 @@ def preparer(nom, run=launch.run):
 def _faire_son(run, volume, coupe):
     avant = lire_son(run)
     volume = max(0, min(100, int(volume)))
-    reussi = run(["wpctl", "set-volume", SORTIE, f"{volume / 100:.2f}"], timeout=5)[0] == 0 \
-        and run(["wpctl", "set-mute", SORTIE, "1" if coupe else "0"], timeout=5)[0] == 0
-    if not reussi:
+    if run(["wpctl", "set-volume", SORTIE, f"{volume / 100:.2f}"], timeout=5)[0] != 0:
+        return False, "Le son n'a pas pu être réglé.", None
+    if run(["wpctl", "set-mute", SORTIE, "1" if coupe else "0"], timeout=5)[0] != 0:
+        if avant:
+            run(["wpctl", "set-volume", SORTIE, f"{avant[0] / 100:.2f}"], timeout=5)      # rien à moitié
         return False, "Le son n'a pas pu être réglé.", None
     return True, "Le son est coupé." if coupe else f"Le son est à {volume} %.", ("son", *avant) if avant else None
 
@@ -338,11 +351,18 @@ def _faire_barre(run, position):
     return reussi, message, ("barre", avant) if avant else None
 
 
-def _faire_silence(run, heures):
+def _faire_silence(run, heures, jusqu_a=None):
+    if jusqu_a:         # annuler : la fin du silence qui était déjà en cours
+        if not re.fullmatch(r"\d+(,\d+(\.\d+)?){2,6}", jusqu_a):
+            return False, "Les notifications n'ont pas pu être remises.", None
+        reussi = run(SILENCE + [jusqu_a], timeout=10)[0] == 0
+        return reussi, "Les notifications restent coupées." if reussi else "Les notifications n'ont pas pu être remises.", None
     if heures:
+        avant = lire_silence(run)
         fin = datetime.datetime.now() + datetime.timedelta(hours=min(12, int(heures)))
         reussi = run(SILENCE + [fin.strftime("%Y,%m,%d,%H,%M,%S")], timeout=10)[0] == 0
-        return reussi, f"Pas de notification jusqu'à {fin:%H h %M}." if reussi else "Les notifications n'ont pas pu être coupées.", ("silence", 0)
+        return reussi, f"Pas de notification jusqu'à {fin:%H h %M}." if reussi else "Les notifications n'ont pas pu être coupées.", \
+            ("silence", 0, avant) if avant else ("silence", 0)
     reussi = run(SILENCE + ["--delete"], timeout=10)[0] == 0
     return reussi, "Les notifications sont de retour." if reussi else "Les notifications n'ont pas pu être remises.", None
 

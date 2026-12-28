@@ -37,7 +37,7 @@ class PC:
     def __call__(self, argv, timeout=120, env=None):
         self.vus.append(argv)
         e, mots = self.etat, " ".join(argv)
-        if argv[0] in e["refuse"]:
+        if argv[0] in e["refuse"] or set(argv) & set(e["refuse"]):
             return 1, ""
         if "get-volume" in argv:
             return (1, "") if e["volume"] is None else (0, f"Volume: {e['volume'] / 100:.2f}" + (" [MUTED]" if e["coupe"] else ""))
@@ -59,6 +59,8 @@ class PC:
             return (1, "") if e["reseau"] is None or ("check" in argv and e.get("sans_droit")) else (0, e["reseau"] + "\n")
         elif "STATE" in argv:
             return 0, e.get("general", "connected") + "\n"
+        elif argv[0] == "kreadconfig6":
+            return 0, e.get("silence", "") + "\n"
         elif argv[0] == "lpstat":
             return 0, e["imprimantes"] if "-p" in argv else e["file"]
         return 0, ""
@@ -168,6 +170,20 @@ class FaireEtAnnuler(unittest.TestCase):
         self.assertTrue(fait["reussi"] and datetime.timedelta(minutes=118) < quand <= datetime.timedelta(hours=2))
         demandes.annuler(pc, self.journal)
         self.assertEqual(pc.vus[-1][-1], "--delete")
+
+    def test_silence_deja_en_cours_retrouve_sa_fin(self):
+        demain = (datetime.datetime.now() + datetime.timedelta(days=1)).strftime("%Y,%m,%d,%H,%M,%S")
+        for avant, remis in ((demain, demain), ("2020,1,1,8,0,0", "--delete"), ("n'importe quoi", "--delete")):
+            with self.subTest(avant=avant):
+                pc = PC(silence=avant)
+                self.assertTrue(demandes.faire("silence", pc, self.journal)["reussi"])
+                self.assertTrue(demandes.annuler(pc, self.journal)["reussi"])
+                self.assertEqual(pc.vus[-1][-1], remis)
+
+    def test_le_son_n_est_jamais_regle_a_moitie(self):
+        pc = PC(refuse=("set-mute",))
+        fait = demandes.faire("son_baisser", pc, self.journal)
+        self.assertEqual((fait["reussi"], fait["annulable"], pc.etat["volume"]), (False, False, 60))
 
     def test_un_echec_est_dit_et_pas_note(self):
         fait = demandes.faire("son_baisser", PC(refuse=()), self.journal)

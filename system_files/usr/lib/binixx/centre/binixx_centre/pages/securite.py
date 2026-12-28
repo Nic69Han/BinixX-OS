@@ -64,7 +64,7 @@ class CleDialog(QDialog):
         ligne.addStretch(1)
         disposition.addLayout(ligne)
 
-        self.confirmation = QCheckBox("J'ai gardé cette clé : elle ne sera plus affichée")
+        self.confirmation = QCheckBox("J'ai imprimé, enregistré ou noté cette clé")
         self.fermer = QPushButton("Fermer")
         self.fermer.setObjectName("primary")
         self.fermer.setEnabled(False)
