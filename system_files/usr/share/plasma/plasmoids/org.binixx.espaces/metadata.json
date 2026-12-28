@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Projet BinixX OS"
+            }
+        ],
+        "Category": "Windows and Tasks",
+        "Icon": "binixx-espaces",
+        "Id": "org.binixx.espaces",
+        "License": "Apache-2.0",
+        "Name": "Espaces de bureau",
+        "Website": "https://github.com/Nic69Han/BinixX-OS"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

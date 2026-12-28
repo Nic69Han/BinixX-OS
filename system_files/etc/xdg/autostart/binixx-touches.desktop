@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Touches BinixX OS
+Comment=Donne Windows + Tab aux espaces de bureau (docs/espaces.md)
+Exec=/usr/libexec/binixx/binixx-raccourcis ceder
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

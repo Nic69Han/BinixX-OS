@@ -89,6 +89,7 @@ French documentation:
 - [Living wallpaper (Horizon)](docs/horizon.md)
 - [Expanding bar (trial)](docs/barre-vivante.md), and [asking it in your own words](docs/barre-ia.md)
 - [Circle anything on screen to copy its text](docs/entourer.md)
+- [Desktop spaces around a planet, one for work, home, games](docs/espaces.md)
 - [Clear application names](docs/noms-clairs.md)
 - [Any website as an app](docs/sites-en-applications.md)
 - [Boot experience](docs/demarrage.md)

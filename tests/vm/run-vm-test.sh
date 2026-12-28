@@ -501,6 +501,44 @@ entourer_etape() {
     [[ ${entourer_status} -eq 0 ]] || die "entourer à l'écran (voir « Entourer » plus haut)"
 }
 
+### Espaces de bureau : Windows + Tab, la planète, un espace créé puis retiré ---------------------------------------------------------
+
+# La planète (effet de KWin binixx-espaces, docs/espaces.md) s'ouvre par la vraie touche. Flèche droite puis Entrée crée « Travail » et y
+# emmène ; Windows + Ctrl + flèche gauche ramène à « Accueil » ; Suppr retire « Travail ». Les phases « espaces-travail » et « espaces-fin »
+# (tests/vm/checks.d/97-espaces.sh) le relisent dans KWin. Captures : espaces-planete, espaces-travail, espaces-deux.
+espaces_etape() {
+    log "Espaces de bureau"
+    local espaces_status=0
+    local windows_tab='{"keys": [{"type": "qcode", "data": "meta_l"}, {"type": "qcode", "data": "tab"}]}'
+    qmp screendump "{\"filename\": \"${WORK}/espaces-0.ppm\"}" || espaces_status=1
+    qmp send-key "${windows_tab}" || espaces_status=1
+    sleep 8
+    screenshot espaces-planete
+    qmp screendump "{\"filename\": \"${WORK}/espaces-1.ppm\"}" || espaces_status=1
+    ecran_a_change "${WORK}/espaces-0.ppm" "${WORK}/espaces-1.ppm" 30 "Windows + Tab ouvre la planète" || espaces_status=1
+    touche right || espaces_status=1
+    sleep 1
+    touche ret || espaces_status=1
+    sleep 6
+    screenshot espaces-travail
+    qmp screendump "{\"filename\": \"${WORK}/espaces-2.ppm\"}" || espaces_status=1
+    ecran_a_change "${WORK}/espaces-1.ppm" "${WORK}/espaces-2.ppm" 30 "choisir un espace referme la planète" || espaces_status=1
+    guest_checks espaces-travail || espaces_status=$?
+    qmp send-key '{"keys": [{"type": "qcode", "data": "meta_l"}, {"type": "qcode", "data": "ctrl"}, {"type": "qcode", "data": "left"}]}' || espaces_status=1
+    sleep 4
+    qmp send-key "${windows_tab}" || espaces_status=1
+    sleep 6
+    screenshot espaces-deux
+    touche right || espaces_status=1
+    sleep 1
+    touche delete || espaces_status=1
+    sleep 2
+    touche esc || espaces_status=1
+    sleep 4
+    guest_checks espaces-fin || espaces_status=$?
+    [[ ${espaces_status} -eq 0 ]] || die "espaces de bureau (voir « Espaces de bureau » plus haut)"
+}
+
 ### Écran de verrouillage en verre : verrouillé, puis le mot de passe affiché, puis déverrouillé -------------------------------------
 
 # Verrouillage par logind (comme Windows + L) : la capture « verrouillage » montre l'heure sur le fond d'écran ; une touche fait
@@ -565,6 +603,7 @@ if [[ ${RUN_UPDATE} -ne 1 ]]; then
     theme_etape
     barre_etape
     entourer_etape
+    espaces_etape
 fi
 
 ### 4. Mise à jour puis retour arrière ----------------------------------------------
@@ -593,6 +632,7 @@ EOF
     theme_etape
     barre_etape
     entourer_etape
+    espaces_etape
 
     log "Retour arrière vers la version précédente"
     ssh_vm sudo bootc rollback </dev/null 2>&1 | tee "${LOGS}/bootc-rollback.log" ||

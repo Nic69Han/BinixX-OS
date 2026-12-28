@@ -11,6 +11,7 @@ import glob
 import json
 import os
 import re
+import time
 from dataclasses import dataclass
 
 from . import catalogue, launch
@@ -241,6 +242,35 @@ def conflits(presents):
     return [(raccourci, trouve) for raccourci, trouve in presents if len(set(trouve)) > 1]
 
 
+# Windows + Tab : KDE la donne à « Passer d'une fenêtre à l'autre » en plus d'Alt + Tab, et BinixX OS aux espaces de bureau. KWin ne lit
+# pas les réglages du système pour ses propres touches : on les corrige dans la session.
+ESPACES = ("binixx-espaces.desktop", "_launch")
+FENETRES = (("Walk Through Windows", "Meta+Tab"), ("Walk Through Windows (Reverse)", "Meta+Shift+Tab"))
+
+
+def ceder(run=launch.run, attendre=time.sleep, essais=20):
+    """Retire Windows + Tab au passage d'une fenêtre à l'autre, tant que les espaces de bureau l'ont aussi. Qui la rend à KDE dans la
+    Configuration du système la garde : KDE l'enlève alors aux espaces, et il n'y a plus rien à céder. True si KDE a répondu."""
+    for _ in range(essais):
+        registre = enregistres(run) or {}
+        proprietaires = registre.get(code_qt("Meta+Tab"), [])
+        if ESPACES in proprietaires:
+            break
+        attendre(1)
+    else:
+        return bool(registre)
+    if ("kwin", FENETRES[0][0]) not in proprietaires:
+        return True
+    reussi = True
+    for action, touche in FENETRES:
+        gardees = [c for c, qui in registre.items() if ("kwin", action) in qui and c != code_qt(touche)]
+        suites = [str(valeur) for c in gardees for valeur in (4, c, 0, 0, 0)]
+        code, _ = run(SERVICE + ["/kglobalaccel", "org.kde.KGlobalAccel", "setForeignShortcutKeys", "asa(ai)", "4", "kwin", action, "KWin",
+                                 action, str(len(gardees)), *suites], timeout=DELAI)
+        reussi = reussi and code == 0
+    return reussi
+
+
 def touches_du_fichier_xdg(chemin=None):
     """{lanceur : touches} des « _launch » que l'image fournit (etc/xdg/kglobalshortcutsrc)."""
     chemin = chemin or os.environ.get("BINIXX_XDG_RACCOURCIS", XDG_RACCOURCIS)
@@ -354,10 +384,11 @@ def main(argv=None, run=launch.run, sortie=print):
 
     parser = argparse.ArgumentParser(prog="binixx-raccourcis",
                                      description="Les raccourcis de Windows qui marchent sur BinixX OS.")
-    parser.add_argument("action", choices=("liste", "verifier", "registre", "surcharger"),
+    parser.add_argument("action", choices=("liste", "verifier", "registre", "surcharger", "ceder"),
                         help="liste : les raccourcis annoncés ; verifier : sont-ils enregistrés par KDE dans la "
                              "session, et par une seule action ? ; registre : tout ce que KDE a enregistré ; "
-                             "surcharger : (build) retire nos touches aux lanceurs qui les prennent aussi")
+                             "surcharger : (build) retire nos touches aux lanceurs qui les prennent aussi ; "
+                             "ceder : (session) donne Windows + Tab aux espaces de bureau")
     parser.add_argument("--verifier", action="store_true",
                         help="avec surcharger : n'écrit rien, échoue s'il reste un conflit")
     args = parser.parse_args(argv)
@@ -386,6 +417,8 @@ def main(argv=None, run=launch.run, sortie=print):
             sortie(f"journal non écrit : {erreur}")
         sortie(f"{len(lignes)} touches retirées à d'autres lanceurs")
         return 0
+    if args.action == "ceder":
+        return 0 if ceder(run) else 1
     if args.action == "liste":
         for raccourci in raccourcis:
             sortie(f"{' + '.join(affichage(raccourci.touches)):<28} {raccourci.action}")

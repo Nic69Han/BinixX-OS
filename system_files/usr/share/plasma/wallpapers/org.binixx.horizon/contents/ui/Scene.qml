@@ -7,6 +7,7 @@ Item {
 
     property date date: new Date()
     property string moment: "heure"
+    property string lieu: ""            // l'espace de bureau où l'on est (docs/espaces.md) ; rien pour « Accueil »
     readonly property var etat: Ciel.etat(date, moment)
     readonly property real taille: Math.min(width, height)
     // le soleil et la lune sont un peu devant le marcheur : il marche vers la lumière
@@ -98,6 +99,19 @@ Item {
         height: nuit.height
         opacity: scene.etat.solJour
     }
+    // au même endroit et à la même taille qu'à l'arrivée de la planète (binixx-espaces, Planete.qml)
+    component Lieu: Calque {
+        property string heure
+        visible: scene.lieu !== "" && opacity > 0.003
+        source: scene.lieu ? "../../../../../kwin/effects/binixx-espaces/contents/images/" + scene.lieu + "-" + heure + ".svg" : ""
+        width: scene.taille * 0.2045
+        height: width
+        sourceSize: Qt.size(Math.ceil(width), Math.ceil(width))
+        x: (scene.width - width) / 2
+        y: Ciel.HAUT_DU_SOL * scene.height - height * 150 / 160
+    }
+    Lieu { heure: "nuit" }
+    Lieu { heure: "jour"; opacity: scene.etat.solJour }
     Calque {
         objectName: "marcheur"
         source: "../images/marcheur.png"

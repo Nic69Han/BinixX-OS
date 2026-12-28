@@ -8,6 +8,10 @@
 # (tests/vm/checks.d/79-raccourcis.sh), et les touches « binixx » sont vérifiées dans l'image (78-raccourcis.sh).
 Fenêtres et bureau	Alt+Tab	Passer d'une fenêtre à l'autre	Gardez Alt enfoncée et appuyez sur Tab.	kde
 Fenêtres et bureau	Alt+F4	Fermer la fenêtre		kde
+Fenêtres et bureau	Meta+Tab	Espaces de bureau		binixx
+Fenêtres et bureau	Meta+Ctrl+D	Nouvel espace		kde
+Fenêtres et bureau	Meta+Ctrl+Right	Espace suivant		kde
+Fenêtres et bureau	Meta+Ctrl+Left	Espace précédent		kde
 Fenêtres et bureau	Meta+D	Afficher le bureau	Un second appui ramène les fenêtres.	kde
 Fenêtres et bureau	Meta+Left	Fenêtre sur la moitié gauche de l'écran		kde
 Fenêtres et bureau	Meta+Right	Fenêtre sur la moitié droite de l'écran		kde

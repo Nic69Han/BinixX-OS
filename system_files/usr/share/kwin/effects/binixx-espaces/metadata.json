@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [{ "Name": "BinixX OS" }],
+        "Category": "Window Management",
+        "Description": "Les espaces de bureau autour de la planète",
+        "EnabledByDefault": true,
+        "Icon": "binixx-espaces",
+        "Id": "binixx-espaces",
+        "License": "Apache-2.0",
+        "Name": "Espaces de bureau",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "declarativescript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}

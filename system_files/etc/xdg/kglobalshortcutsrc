@@ -26,3 +26,8 @@ _launch=Ctrl+Shift+Esc
 # Windows + Maj + T : entourer quelque chose à l'écran pour en copier le texte (docs/entourer.md)
 [services][binixx-entourer.desktop]
 _launch=Meta+Shift+T
+
+# Windows + Tab : les espaces de bureau autour de la planète (docs/espaces.md). KDE l'utilise aussi pour passer d'une fenêtre à l'autre :
+# binixx-raccourcis ceder la lui retire à l'ouverture de session (Alt + Tab ne change pas).
+[services][binixx-espaces.desktop]
+_launch=Meta+Tab

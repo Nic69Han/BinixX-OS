@@ -27,8 +27,10 @@ kickoff.currentConfigGroup = ["General"]
 kickoff.writeConfig("icon", "binixx")
 kickoff.writeConfig("applicationsDisplay", 0)
 
-// Barre des tâches à icônes, avec les applications épinglées.
-// Pas de sélecteur de bureaux virtuels : il déroute les utilisateurs venant de Windows.
+// Les espaces de bureau autour de la planète (docs/espaces.md), à la place du bouton « Vue des tâches » de Windows
+panel.addWidget("org.binixx.espaces")
+
+// Barre des tâches à icônes, avec les applications épinglées
 var tasks = panel.addWidget("org.kde.plasma.icontasks")
 tasks.currentConfigGroup = ["General"]
 tasks.writeConfig("launchers", [
