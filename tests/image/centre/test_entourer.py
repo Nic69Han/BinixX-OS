@@ -40,8 +40,12 @@ class Lecture(unittest.TestCase):
         t = entourer.trouvailles
         self.assertEqual(t("Voir www.exemple.fr/payer. Ou contact@exemple.fr, merci."),
                          [("site", "https://www.exemple.fr/payer", "exemple.fr"), ("adresse", "contact@exemple.fr", "contact@exemple.fr")])
-        for rien in ("Total : 84.50 euros", "fichier.txt", "javascript:alert(1)", "file:///etc/passwd", "http://localhost/", "M.Dupont"):
+        for rien in ("Total : 84.50 euros", "fichier.txt", "javascript:alert(1)", "file:///etc/passwd", "http://localhost/", "M.Dupont", "la fin.De la page", "www.exemple"):
             self.assertEqual(t(rien), [], rien)
+
+    def test_sites_d_autres_pays(self):
+        for site in ("www.example.de", "example.co.uk", "www.exemple.es/prix"):
+            self.assertEqual(entourer.trouvailles(f"Voir {site} demain")[0][:2], ("site", "https://" + site), site)
 
     def test_le_vrai_domaine_est_montre(self):
         self.assertEqual(entourer.trouvailles("https://ma-banque.fr.pirate.com/x")[0][2], "ma-banque.fr.pirate.com")
