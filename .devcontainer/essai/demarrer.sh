@@ -60,9 +60,9 @@ if ! en_marche qemu.pid; then
     [[ -f disque.qcow2 ]] || qemu-img create -q -f qcow2 disque.qcow2 40G
     [[ -f vars.fd ]] || cp /usr/share/OVMF/OVMF_VARS_4M.fd vars.fd
 
-    if [[ -e /dev/kvm ]]; then sudo chmod 666 /dev/kvm 2>/dev/null || true; fi
+    if [[ -c /dev/kvm ]]; then sudo chmod 666 /dev/kvm 2>/dev/null || true; fi
     # la vraie épreuve est l'ouverture : le fichier existe parfois sans que la machine l'autorise
-    if (exec 3<>/dev/kvm) 2>/dev/null; then
+    if [[ -c /dev/kvm ]] && (exec 3<>/dev/kvm) 2>/dev/null; then
         acceleration=(-accel kvm -cpu host)
         dire "Démarrage de BinixX OS"
     else
