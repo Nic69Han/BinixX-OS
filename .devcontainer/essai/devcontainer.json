@@ -1,0 +1,18 @@
+// Essayer BinixX OS dans le navigateur : l'ISO d'essai démarre dans un PC virtuel (docs/essai-en-ligne.md)
+{
+    "name": "Essayer BinixX OS",
+    "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+    "features": {
+        "ghcr.io/devcontainers/features/github-cli:1": {}
+    },
+    // donne /dev/kvm quand la machine l'a ; « --device » empêcherait de démarrer là où elle ne l'a pas
+    "privileged": true,
+    "hostRequirements": { "cpus": 4, "memory": "16gb", "storage": "32gb" },
+    "onCreateCommand": "sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf novnc websockify unzip curl",
+    "postAttachCommand": "bash .devcontainer/essai/demarrer.sh",
+    "forwardPorts": [6080],
+    "portsAttributes": {
+        "6080": { "label": "BinixX OS", "onAutoForward": "openBrowser" }
+    },
+    "otherPortsAttributes": { "onAutoForward": "ignore" }
+}

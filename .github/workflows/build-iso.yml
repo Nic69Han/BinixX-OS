@@ -4,11 +4,21 @@ name: Build installer ISO
 # Builds the BinixX OS installer ISO from the image published on GHCR by build.yml.
 # Run it by hand from the Actions tab once build.yml has published an image
 # (the ISO embeds the published image, not the one from a pull request).
+#
+# Trial ISO of a branch: run it on that branch with `build` checked. The image is built from the
+# branch and embedded without being published; the ISO is kept 14 days in `binixx-iso-essai`.
+# Like the normal ISO, the installed system then follows `stable` (disk_config/iso.toml).
+# .devcontainer/essai boots it in a GitHub codespace (docs/essai-en-ligne.md).
 on:
   workflow_dispatch:
     inputs:
       upload-to-s3:
         description: "Upload to S3"
+        required: false
+        default: false
+        type: boolean
+      build:
+        description: "Trial ISO: build the image from this branch, publish nothing"
         required: false
         default: false
         type: boolean
@@ -63,8 +73,32 @@ jobs:
             sudo apparmor_parser -R /etc/apparmor.d/bwrap-userns-restrict
           fi
 
+      # The action below pulls its image from a registry; an image that only exists on this runner needs
+      # its own steps, with the same options.
+      - name: Fetch bootc-image-builder
+        if: inputs.build
+        run: sudo tests/vm/fetch-bib.sh "${BIB_IMAGE}"
+
+      - name: Build the image from this branch
+        if: inputs.build
+        run: sudo podman build --pull=newer --tag localhost/binixx:essai --file Containerfile .
+
+      - name: Build trial ISO
+        if: inputs.build
+        run: |
+          mkdir -p output
+          sudo podman run --rm --privileged --pull=never \
+            --security-opt label=type:unconfined_t \
+            -v ./disk_config/iso.toml:/config.toml:ro \
+            -v ./output:/output \
+            -v /var/lib/containers/storage:/var/lib/containers/storage \
+            "${BIB_IMAGE}" \
+            --type anaconda-iso --use-librepo=True --chown "${USER_UID}:${USER_GID}" \
+            localhost/binixx:essai
+
       - name: Build ISO
         id: build
+        if: ${{ !inputs.build }}
         uses: osbuild/bootc-image-builder-action@8661cd3832544ad68c12dcde8681b13ab0f56a8d # main
         with:
           builder-image: ${{ env.BIB_IMAGE }}
@@ -79,7 +113,7 @@ jobs:
       # the boot menus use it, and add images/product.img with the BinixX OS logo (see the script).
       - name: Brand the ISO
         env:
-          OUTPUT_DIR: ${{ steps.build.outputs.output-directory }}
+          OUTPUT_DIR: ${{ steps.build.outputs.output-directory || './output' }}
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends xorriso mtools cpio isomd5sum
@@ -87,18 +121,18 @@ jobs:
           disk_config/personnaliser-iso.sh "${iso}"
 
       - name: Upload ISO and checksum to job artifacts
-        if: inputs.upload-to-s3 != true
+        if: inputs.build || inputs.upload-to-s3 != true
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: binixx-installer-iso
-          path: ${{ steps.build.outputs.output-directory }}
+          name: ${{ inputs.build && 'binixx-iso-essai' || 'binixx-installer-iso' }}
+          path: ${{ steps.build.outputs.output-directory || './output' }}
           if-no-files-found: error
-          retention-days: 0
+          retention-days: ${{ inputs.build && 14 || 0 }}
           compression-level: 0
           overwrite: true
 
       - name: Upload to S3
-        if: inputs.upload-to-s3 == true
+        if: inputs.upload-to-s3 == true && !inputs.build
         shell: bash
         env:
           RCLONE_CONFIG_S3_TYPE: s3
@@ -107,7 +141,7 @@ jobs:
           RCLONE_CONFIG_S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
           RCLONE_CONFIG_S3_REGION: ${{ secrets.S3_REGION }}
           RCLONE_CONFIG_S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
-          SOURCE_DIR: ${{ steps.build.outputs.output-directory }}
+          SOURCE_DIR: ${{ steps.build.outputs.output-directory || './output' }}
         run: |
           sudo apt-get update
           sudo apt-get install -y rclone
@@ -130,7 +164,7 @@ jobs:
 
       - name: Boot the ISO up to the installer
         env:
-          OUTPUT_DIR: ${{ steps.build.outputs.output-directory }}
+          OUTPUT_DIR: ${{ steps.build.outputs.output-directory || './output' }}
         run: |
           iso="$(find "${OUTPUT_DIR}" -name '*.iso' -print -quit)"
           tests/iso/boot-installer.sh "${iso}"
