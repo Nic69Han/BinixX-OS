@@ -3,7 +3,7 @@
 Un ordinateur prêté par GitHub ([Codespaces](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces), gratuit dans la limite
 du quota du compte) démarre l'ISO d'essai, et son écran s'affiche dans un onglet.
 
-1. Ouvrir le lien `https://codespaces.new/Nic69Han/BinixX-OS/tree/BRANCHE?devcontainer_path=.devcontainer%2Fessai%2Fdevcontainer.json`, puis
+1. Ouvrir le lien `https://codespaces.new/Nic69Han/BinixX-OS/tree/ccr-f9c97934-essai-en-ligne?devcontainer_path=.devcontainer%2Fessai%2Fdevcontainer.json`, puis
    « Create codespace ».
 2. L'ISO se télécharge, puis l'écran s'ouvre. S'il ne s'ouvre pas : onglet « Ports », ligne « BinixX OS », icône du globe.
 3. Installer, comme sur un vrai PC. Au redémarrage, BinixX OS démarre depuis le disque.

@@ -39,7 +39,7 @@ prendre_iso() {
     id="$(curl -fsSL -H "Authorization: Bearer ${jeton}" "https://api.github.com/repos/${DEPOT}/actions/artifacts?name=${ARTEFACT}&per_page=20" |
         python3 -c 'import json, sys; print(next((a["id"] for a in json.load(sys.stdin)["artifacts"] if not a["expired"]), ""))')"
     [[ -n "${id}" ]] || arreter "Aucune ISO d'essai disponible"
-    dire "Téléchargement de l'ISO (5 Go)"
+    dire "Téléchargement de l'ISO (6,5 Go)"
     if ! curl -fL --retry 3 --progress-bar -H "Authorization: Bearer ${jeton}" -o iso.zip "https://api.github.com/repos/${DEPOT}/actions/artifacts/${id}/zip"; then
         # le jeton du codespace n'a pas toujours le droit de lire les artefacts : on se connecte alors avec son compte
         dire "Connectez-vous à GitHub pour prendre l'ISO"
