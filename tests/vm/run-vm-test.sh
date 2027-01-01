@@ -454,6 +454,7 @@ barre_etape() {
     sleep 12
     screenshot barre-fait
     guest_checks barre-demande-apres || barre_status=$?
+    guest_checks reparations || barre_status=$?
     touche esc || true
     sleep 2
     guest_checks barre-retour || barre_status=$?

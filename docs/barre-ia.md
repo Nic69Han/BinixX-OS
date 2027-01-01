@@ -16,7 +16,7 @@ internet », « ça rame ». BinixX OS **propose**, on **décide**, et on peut *
 | Barre des tâches | en bas ou en haut |
 | Notifications | couper deux heures, remettre |
 | Bluetooth | allumer, éteindre |
-| Pannes | Internet, imprimante, PC lent : elle regarde d'abord, dit ce qu'elle a trouvé, puis propose |
+| Pannes | son, micro, Internet, imprimante, heure, disque plein, application bloquée, PC lent : elle cherche la cause, puis propose de la réparer ([le carnet](reparations.md)) |
 | PC | photographier l'écran, [entourer un texte](entourer.md) pour le copier, mettre à jour, verrouiller, redémarrer, éteindre |
 
 Pour tout le reste, elle ne propose rien et montre la recherche habituelle. Un mot seul (« excel ») reste une recherche. L'interrupteur et la
@@ -44,9 +44,9 @@ Mesures sur des demandes en français jamais vues par le modèle, avec deux cœu
 | Moteur | Bonne action | Temps | Mémoire |
 | --- | --- | --- | --- |
 | Qwen3-1.7B, qui rédige | 21 sur 34 | 8,5 s | 2,5 Go |
-| **multilingual-e5-small allégé et classement** | **74 sur 83** (71 en premier), 2 propositions inutiles sur 26 demandes hors sujet | 0,3 s puis 13 ms | environ 0,2 Go |
+| **multilingual-e5-small allégé et classement** | **81 sur 95** (78 en premier), 2 propositions inutiles sur 26 demandes hors sujet | 0,3 s puis 13 ms | environ 0,2 Go |
 
-Les deux lignes n'ont pas été mesurées sur le même jeu : les 34 demandes de la première font partie des 109 de la seconde. Un modèle qui
+Les deux lignes n'ont pas été mesurées sur le même jeu : les 34 demandes de la première font partie des 121 de la seconde. Un modèle qui
 discute pourra venir plus tard, au choix de l'utilisateur.
 
 ## Ajouter une demande

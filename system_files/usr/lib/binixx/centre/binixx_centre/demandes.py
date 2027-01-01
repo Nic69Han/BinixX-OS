@@ -13,10 +13,11 @@ import glob
 import json
 import os
 import re
+import shutil
 import time
 from dataclasses import dataclass
 
-from . import ambiances, barre, launch, recherche, taille_texte
+from . import ambiances, barre, launch, recherche, reparations, taille_texte
 
 JOURNAL = "~/.local/state/binixx/demandes.json"
 MAX_JOURNAL = 30
@@ -56,6 +57,10 @@ DEMANDES = {
     "bluetooth_non": Demande("Éteindre le Bluetooth", "Les appareils se déconnectent", "bluetooth"),
     "internet_panne": Demande("Retrouver Internet", "", "wifi"),
     "imprimante_panne": Demande("Débloquer l'imprimante", "", "printer"),
+    "micro_panne": Demande("Retrouver le micro", "", "volume"),
+    "heure_panne": Demande("Remettre le PC à l'heure", "", "clock"),
+    "disque_plein": Demande("Libérer de la place", "", "hard-drive"),
+    "appli_bloquee": Demande("Fermer une application bloquée", "", "x"),
     "lent": Demande("Voir ce qui ralentit le PC", "", "zap"),
     "capture": Demande("Photographier l'écran", "", "image", True),
     "entourer": Demande("Entourer à l'écran", "", "type", True),
@@ -138,6 +143,8 @@ VOIR_LE_SON = ("ouvrir", "kcm", "kcm_pulseaudio")
 VOIR_LES_RESEAUX = ("ouvrir", "kcm", "kcm_networkmanagement")
 VOIR_LES_IMPRIMANTES = ("ouvrir", "kcm", "kcm_printer_manager")
 VOIR_LE_BLUETOOTH = ("ouvrir", "kcm", "kcm_bluetooth")
+VOIR_L_HEURE = ("ouvrir", "kcm", "kcm_clock")
+VOIR_LES_DISQUES = ("ouvrir", "app", "binixx-administration")
 
 
 def _son(change):
@@ -273,8 +280,6 @@ def _imprimante(run):
         nombre = len(travaux)
         return _reponse(f"J'ai trouvé : {'une impression attend' if nombre == 1 else f'{nombre} impressions attendent'}. La plus ancienne "
                         "bloque peut-être les autres.", "La retirer", ("impression", travaux[0]))
-    if re.search(r"^printer \S+ disabled", liste, re.MULTILINE):
-        return _reponse("J'ai trouvé : l'imprimante est en pause.", "Ouvrir les imprimantes", VOIR_LES_IMPRIMANTES)
     return _reponse("Rien n'est bloqué côté PC. L'imprimante est-elle allumée, avec du papier et sur le même réseau ?",
                     "Ouvrir les imprimantes", VOIR_LES_IMPRIMANTES)
 
@@ -286,6 +291,24 @@ def _lent(run):
     return _reponse(phrase, "Voir ce qui tourne", ("ouvrir", "app", "org.kde.plasma-systemmonitor"))
 
 
+def _micro_panne(run):
+    lu = reparations.lire_micro(run)
+    return _reponse("Aucun micro ne répond." if lu is None else f"Le micro est à {lu[0]} % et n'est pas coupé.", "Choisir le micro", VOIR_LE_SON)
+
+
+def _heure_panne(run):
+    return _reponse("Le PC se met à l'heure tout seul. Le fuseau horaire est-il le bon ?", "Voir la date et l'heure", VOIR_L_HEURE)
+
+
+def _disque_plein(run):
+    libre = shutil.disk_usage(os.path.expanduser("~")).free
+    return _reponse(f"Il reste {reparations.giga(libre)} et la corbeille est vide.", "Voir les disques", VOIR_LES_DISQUES)
+
+
+def _appli_bloquee(run):
+    return _reponse("", "Choisir la fenêtre", ("fermer_bloquee",), "Ce qui n'y est pas enregistré sera perdu.")
+
+
 PREPARER = {
     "son_couper": _son(None), "son_monter": _son(20), "son_baisser": _son(-20), "son_panne": _son_panne,
     "luminosite_monter": _lumiere(1), "luminosite_baisser": _lumiere(-1),
@@ -293,6 +316,7 @@ PREPARER = {
     "texte_grand": _texte(None), "texte_normal": _texte(100), "barre_bas": _barre("bas"), "barre_haut": _barre("haut"),
     "silence": _silence, "silence_fin": _silence_fin, "bluetooth_oui": _bluetooth(True), "bluetooth_non": _bluetooth(False),
     "internet_panne": _internet, "imprimante_panne": _imprimante, "lent": _lent,
+    "micro_panne": _micro_panne, "heure_panne": _heure_panne, "disque_plein": _disque_plein, "appli_bloquee": _appli_bloquee,
     "capture": lambda run: _reponse("", "Photographier", ("capture",)),
     "entourer": lambda run: _reponse("", "Entourer", ("entourer",)),
     "mises_a_jour": lambda run: _reponse("", "Ouvrir", ("ouvrir", "centre", "mises_a_jour", "")),
@@ -303,7 +327,8 @@ PREPARER = {
 
 
 def preparer(nom, run=launch.run):
-    return PREPARER[nom](run)
+    """Une panne : d'abord les causes du carnet (reparations.py), puis ce que la barre sait dire sans elles."""
+    return reparations.chercher(nom, run) or PREPARER[nom](run)
 
 
 # --- faire : (réussi, message, geste qui remet comme avant ou None) -----------------------------------------------
@@ -409,7 +434,8 @@ def _faire_session(run, geste):
 
 GESTES = {"son": _faire_son, "lumiere": _faire_lumiere, "ambiance": _faire_ambiance, "texte": _faire_texte, "barre": _faire_barre,
           "silence": _faire_silence, "bluetooth": _faire_bluetooth, "wifi": _faire_wifi, "impression": _faire_impression,
-          "ouvrir": _faire_ouvrir, "capture": _faire_capture, "entourer": _faire_entourer, "session": _faire_session}
+          "ouvrir": _faire_ouvrir, "capture": _faire_capture, "entourer": _faire_entourer, "session": _faire_session,
+          **reparations.GESTES}
 
 
 # --- le journal, l'interrupteur -----------------------------------------------------------------------------------
@@ -465,7 +491,7 @@ def faire(nom, run=launch.run, chemin=None):
     if not prete["geste"]:
         return {"reussi": True, "message": prete["phrase"], "annulable": False}
     reussi, message, retour = _executer(prete["geste"], run)
-    if reussi and prete["geste"][0] not in ("ouvrir", "session", "capture", "entourer"):
+    if reussi and prete["geste"][0] not in ("ouvrir", "session", "capture", "entourer", "fermer_bloquee"):
         _noter(message, retour, chemin)
     return {"reussi": reussi, "message": message, "annulable": bool(retour)}
 
@@ -474,7 +500,7 @@ def annuler(run=launch.run, chemin=None):
     """Remet comme avant la dernière chose faite."""
     journal = lire_journal(chemin)
     retour = journal["faits"][0].get("retour") if journal["faits"] else None
-    if not isinstance(retour, list) or not retour or retour[0] not in ("son", "lumiere", "ambiance", "texte", "barre", "silence", "bluetooth", "wifi"):
+    if not isinstance(retour, list) or not retour or retour[0] not in ("son", "lumiere", "ambiance", "texte", "barre", "silence", "bluetooth", "wifi", "micro"):
         return {"reussi": False, "message": "Il n'y a rien à annuler.", "annulable": False}
     reussi, message, _ = _executer(retour, run)
     if reussi:
