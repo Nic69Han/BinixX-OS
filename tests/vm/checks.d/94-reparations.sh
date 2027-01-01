@@ -43,7 +43,9 @@ check_reparations() {
     section "Pannes provoquées puis réparées par la barre"
     local out filet
 
-    rep_session systemctl --user stop pipewire.socket pipewire-pulse.socket wireplumber.service pipewire-pulse.service pipewire.service
+    # WirePlumber relie les applications aux haut-parleurs : arrêté, plus aucun son, et rien ne le relance. Arrêter PipeWire ne
+    # prouverait rien : la première application qui cherche le son le redémarre aussitôt.
+    rep_session systemctl --user stop wireplumber.service
     sleep 2
     panne "son arrêté" son_panne "s'est arrêté" son_va_bien
     if wait_for 30 rep_session wpctl get-volume @DEFAULT_AUDIO_SINK@; then pass "la sortie de son répond à nouveau"; else fail "aucune sortie de son après la réparation"; fi
