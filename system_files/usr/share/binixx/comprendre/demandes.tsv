@@ -198,3 +198,39 @@ entourer	lire le texte d'une photo
 entourer	entourer quelque chose à l'écran
 entourer	lis ce qui est écrit sur l'image
 entourer	copier un message d'erreur
+micro_panne	mon micro ne marche pas
+micro_panne	on ne m'entend pas en visio
+micro_panne	les autres ne m'entendent pas
+micro_panne	le microphone est coupé
+micro_panne	ma voix ne passe pas
+micro_panne	problème de micro
+micro_panne	le micro du casque ne fonctionne pas
+micro_panne	le PC ne capte pas ma voix
+heure_panne	l'heure est fausse
+heure_panne	l'horloge n'est pas à l'heure
+heure_panne	mon PC retarde d'une heure
+heure_panne	la date n'est pas bonne
+heure_panne	remets le PC à l'heure
+heure_panne	l'heure change quand je redémarre
+disque_plein	le disque est plein
+disque_plein	je n'ai plus de place
+disque_plein	libère de l'espace
+disque_plein	il n'y a plus d'espace libre
+disque_plein	vide la corbeille
+disque_plein	le stockage est saturé
+disque_plein	espace disque insuffisant
+disque_plein	fais le ménage sur le disque
+appli_bloquee	une application ne répond plus
+appli_bloquee	le logiciel est figé
+appli_bloquee	ferme le programme bloqué
+appli_bloquee	la fenêtre ne veut pas se fermer
+appli_bloquee	forcer à quitter
+appli_bloquee	mon jeu est planté, je ne peux pas en sortir
+appli_bloquee	tuer une application
+appli_bloquee	un programme est gelé
+aucune	réveille-moi à 7 heures
+aucune	programme une alarme
+aucune	réinstalle Windows
+aucune	remets l'ordinateur à zéro
+imprimante_panne	l'imprimante ne répond plus
+lent	le PC se fige souvent

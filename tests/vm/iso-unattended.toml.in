@@ -38,6 +38,26 @@ touch /etc/plasma-setup-done
 # Session Plasma ouverte automatiquement, pour vérifier le bureau et en faire une capture
 mkdir -p /etc/plasmalogin.conf.d
 printf '[Autologin]\\nUser=testeur\\nSession=plasma\\n' > /etc/plasmalogin.conf.d/90-binixx-test.conf
+# Si personne ne s'est connecté en SSH trois minutes après le démarrage, le PC dit pourquoi sur la console série
+# (boot-serial.log) : sans SSH, rien d'autre ne sort de la machine virtuelle
+cat > /etc/binixx-test-sans-ssh <<'FIN'
+#!/bin/bash
+sleep 180
+journalctl -b -q -o cat -g 'Accepted publickey' >/dev/null 2>&1 && exit 0
+{
+    echo BINIXX-SANS-SSH-DEBUT
+    for commande in 'getenforce' 'rpm -q selinux-policy-targeted cockpit-ws openssh-server' 'systemctl --failed --no-legend --plain' \\
+        'systemctl status --no-pager -l -n 30 sshd.service' 'ss -tlnp' 'ip -br address' 'firewall-cmd --list-all' \\
+        'ls -laZ /etc/ssh /home/testeur /home/testeur/.ssh' 'journalctl -b -q --no-pager -o cat -t sshd -t sshd-session -n 40' \\
+        'journalctl -b -q --no-pager -o cat -g avc.*denied -n 60'; do
+        echo "== $commande"
+        timeout 20 $commande 2>&1
+    done
+    echo BINIXX-SANS-SSH-FIN
+} > /dev/ttyS0
+FIN
+printf '[Service]\\nExecStart=/bin/bash /etc/binixx-test-sans-ssh\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/binixx-test-sans-ssh.service
+systemctl enable binixx-test-sans-ssh.service
 %end
 
 %post --nochroot

@@ -334,6 +334,9 @@ barre-essai | barre-demande-avant | barre-demande-apres | barre-retour)
     # Barre qui s'agrandit : mise en place puis retour au menu habituel, autour des captures de run-vm-test.sh (checks.d/93-barre-vivante.sh)
     run_module_checks "${PHASE}"
     ;;
+reparations)
+    run_module_checks reparations
+    ;;
 theme-aube | theme-nuit | theme-contraste | theme-fin)
     # Captures du style Windows 11 : une phase par ambiance, lancées par run-vm-test.sh (checks.d/82-theme-windows-11.sh)
     run_module_checks "${PHASE}"
