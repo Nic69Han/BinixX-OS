@@ -107,7 +107,12 @@ wait_ssh() { # wait_ssh <secondes>
     local deadline=$((SECONDS + $1))
     until ssh_vm true 2>/dev/null; do
         vm_running || die "la VM s'est arrêtée (voir ${LOGS}/boot-serial.log)"
-        [[ ${SECONDS} -lt ${deadline} ]] || die "pas de connexion SSH après $1 s (voir ${LOGS}/boot-serial.log)"
+        if [[ ${SECONDS} -ge ${deadline} ]]; then
+            ssh_vm true 2>&1 | tail -n 15 || true
+            # Ce que le PC en dit lui-même (iso-unattended.toml.in)
+            tr -d '\r' <"${LOGS}/boot-serial.log" | sed -n '/BINIXX-SANS-SSH-DEBUT/,/BINIXX-SANS-SSH-FIN/p' || true
+            die "pas de connexion SSH après $1 s (voir ${LOGS}/boot-serial.log)"
+        fi
         sleep 5
     done
 }
